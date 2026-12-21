@@ -49,7 +49,8 @@ a { color: inherit; }
 .lap.finished span i { background: var(--purple); }
 
 /* ---------- hero ---------- */
-.hero { background: var(--asphalt); color: #fff; position: relative; overflow: hidden; }
+.hero { background: var(--asphalt); color: #fff; position: relative; overflow: hidden; min-height: 100svh; }
+.hero > .wrap { position: relative; z-index: 1; }
 .hero::before { /* faint track-limit kerb stripe on the right edge */
   content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 10px;
   background: repeating-linear-gradient(180deg, var(--red) 0 28px, #fff 28px 56px); opacity: .85; }
@@ -66,11 +67,64 @@ a { color: inherit; }
 .pod b { width: 26px; height: 26px; border-radius: 50%; background: #2a1414; transition: background .08s, box-shadow .08s; }
 .pod.on b { background: var(--red); box-shadow: 0 0 18px 3px rgba(225,6,0,.75); }
 
-.reveal { transition: opacity .5s ease, transform .5s ease; }
-.js .reveal { opacity: 0; transform: translateX(-24px); }
-.js .go .reveal { opacity: 1; transform: none; }
-.js .go .reveal.r2 { transition-delay: .12s; }
-.js .go .reveal.r3 { transition-delay: .24s; }
+.reveal { transition: opacity .55s cubic-bezier(.2,.8,.2,1), transform .55s cubic-bezier(.2,.8,.2,1), filter .55s ease; }
+.js .reveal { opacity: 0; transform: translateX(-70px) skewX(-12deg); filter: blur(8px); }
+.js .go .reveal { opacity: 1; transform: none; filter: none; }
+.js .go .reveal.r2 { transition-delay: .14s; }
+.js .go .reveal.r3 { transition-delay: .28s; }
+.js .tower.reveal { transform: translateX(70px) skewX(-6deg); }
+.js .go .tower.reveal { transform: none; }
+
+/* racing line behind the hero */
+.circuit { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.circuit .track { fill: none; stroke: #23233a; stroke-width: 14; stroke-linejoin: round; }
+.circuit .kerb { fill: none; stroke: #1b1b2b; stroke-width: 2; stroke-dasharray: 4 10; }
+.circuit .car { fill: none; stroke: var(--red); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 22 978;
+  filter: drop-shadow(0 0 6px rgba(225,6,0,.9)); animation: lapcar 14s linear infinite; }
+.circuit .car.trail { stroke: rgba(225,6,0,.25); stroke-width: 5; stroke-dasharray: 90 910; filter: none; animation: lapcar 14s linear infinite; animation-delay: -.25s; }
+@keyframes lapcar { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+
+/* telemetry trace */
+.telemetry { padding: 12px 16px 4px; background: var(--carbon); border-top: 1px solid #2a2a3c; }
+.telemetry .lbl { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--mute-d); font-weight: 600; }
+.telemetry svg { display: block; width: 100%; height: 56px; margin-top: 4px; overflow: visible; }
+.telemetry .trace { fill: none; stroke: var(--green); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1000; stroke-dashoffset: 1000; }
+.telemetry .area { fill: url(#tg); opacity: 0; transition: opacity 1s .9s; }
+.telemetry.drawn .trace { animation: draw 1.8s cubic-bezier(.4,0,.2,1) forwards; }
+.telemetry.drawn .area { opacity: 1; }
+.telemetry .peak { fill: var(--purple); opacity: 0; transition: opacity .3s 1.8s; }
+.telemetry.drawn .peak { opacity: 1; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* lap timer */
+.timer { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: flex; align-items: stretch; gap: 3px; font-size: 13px; font-weight: 700;
+  background: #0d0d13; color: #fff; border-radius: 6px; padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.35); font-variant-numeric: tabular-nums;
+  transform: translateY(140%); transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+.timer.show { transform: none; }
+.timer .t { padding: 5px 10px; min-width: 96px; }
+.timer .t small { display: block; font-size: 10.5px; color: var(--mute-d); font-weight: 600; line-height: 1; margin-bottom: 2px; }
+.timer .s { padding: 5px 9px; background: #1d1d2a; border-radius: 3px; min-width: 70px; transition: background .3s, color .3s; }
+.timer .s small { display: block; font-size: 10.5px; color: var(--mute-d); font-weight: 600; line-height: 1; margin-bottom: 2px; }
+.timer .s.done { background: var(--green); color: #06301b; }
+.timer .s.done small { color: #0b4a2b; }
+.timer.finished .s, .timer.finished .t { background: var(--purple); color: #fff; }
+.timer.finished .s small, .timer.finished .t small { color: #efe3ff; }
+.timer .s.flash { animation: flash .6s ease 2; }
+@keyframes flash { 50% { filter: brightness(1.5); transform: scale(1.06); } }
+
+/* scroll-in effects */
+.js h2.big.wipe { clip-path: inset(0 100% 0 0); transition: clip-path .8s cubic-bezier(.7,0,.2,1); }
+.js h2.big.wipe.in { clip-path: inset(0 0 0 0); }
+.js .stints .tyre { transform: rotate(-540deg) scale(.4); opacity: 0; transition: transform 1s cubic-bezier(.2,.8,.2,1), opacity .4s; }
+.js .stints li.in .tyre { transform: none; opacity: 1; }
+.js .stints li > div { transition: opacity .6s .15s, transform .6s .15s cubic-bezier(.2,.8,.2,1); }
+.js .stints li:not(.in) > div { opacity: 0; transform: translateX(30px); }
+.flag { animation: wave 1.6s ease-in-out infinite; transform-origin: left center; }
+@keyframes wave { 0%,100% { background-position: 0 0; } 50% { background-position: 18px 0; } }
+.laptime { display: inline-flex; gap: 10px; align-items: baseline; margin-top: 26px; padding: 8px 14px; background: var(--purple); border-radius: 4px;
+  font-weight: 700; font-variant-numeric: tabular-nums; transform: skewX(-10deg); }
+.laptime > span { display: inline-block; transform: skewX(10deg); }
+.laptime[hidden] { display: none; }
 
 h1 { margin: 0; line-height: .92; letter-spacing: -.01em; }
 h1 .given { display: block; font-weight: 400; font-size: clamp(34px, 4.6vw, 64px); color: #dcdce8; }
@@ -80,7 +134,10 @@ h1 .surname { display: block; font-weight: 900; text-transform: uppercase; font-
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
 .btn { display: inline-flex; align-items: center; padding: 12px 22px; font-weight: 700; font-size: 16px; text-decoration: none;
   border: 2px solid #fff; color: #fff; border-radius: 4px; transform: skewX(-10deg); transition: background .15s, color .15s, border-color .15s; }
+.btn { position: relative; overflow: hidden; isolation: isolate; }
 .btn > span { transform: skewX(10deg); }
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: translateX(-120%); }
+.btn:hover::before { transition: transform .5s ease; transform: translateX(120%); }
 .btn:hover { background: #fff; color: var(--asphalt); }
 .btn.go-btn { background: var(--red); border-color: var(--red); }
 .btn.go-btn:hover { background: #fff; border-color: #fff; color: var(--asphalt); }
@@ -190,7 +247,7 @@ h2.big { margin: 0; font-weight: 900; font-size: clamp(42px, 5.8vw, 82px); line-
 .finish p { font-size: 21px; color: #d9d9e6; max-width: 620px; margin: 26px 0 34px; }
 .mail { display: inline-block; font-weight: 900; font-size: clamp(22px, 3.4vw, 44px); color: #fff; text-decoration: none; border-bottom: 5px solid var(--red); padding-bottom: 2px; word-break: break-all; }
 .mail:hover { color: var(--yellow); border-color: var(--yellow); }
-footer { background: #0d0d13; color: var(--mute-d); font-size: 14px; padding: 22px 0; }
+footer { background: #0d0d13; color: var(--mute-d); font-size: 14px; padding: 22px 0 84px; }
 footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
 @media (max-width: 900px) {
@@ -206,6 +263,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   .stints .dates { grid-column: 2; }
   .stints .tyre { grid-row: span 2; }
   #dots { grid-template-columns: repeat(20, 1fr); }
+  .timer { right: 10px; bottom: 10px; font-size: 12px; }
+  .timer .t { min-width: 78px; padding: 4px 8px; } .timer .s { min-width: 54px; padding: 4px 6px; }
+  .circuit { opacity: .55; }
   .hero::before { width: 6px; }
   .lights { gap: 9px; }
   .pod b { width: 20px; height: 20px; }
@@ -215,15 +275,35 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   .live-dot { animation: none; }
   #rows.swap .row { animation: none; }
   .reveal, .shot, .btn, #dots i { transition: none; }
+  .js .reveal, .js .tower.reveal { transform: none; filter: none; }
+  .circuit .car, .flag, .timer .s.flash { animation: none; }
+  .circuit .car { stroke-dashoffset: 300; } .circuit .car.trail { display: none; }
+  .telemetry .trace { stroke-dashoffset: 0; } .telemetry.drawn .trace { animation: none; }
+  .js h2.big.wipe { clip-path: none; transition: none; }
+  .js .stints .tyre, .js .stints li > div { transition: none; }
+  .js .stints .tyre, .js .stints li:not(.in) > div { transform: none; opacity: 1; }
+  .timer { transition: none; }
 }
 </style>
 <script>document.documentElement.className = "js";</script>
 </head>
 <body>
 
+<div class="timer" id="timer" aria-hidden="true">
+  <div class="t"><small>Lap</small><span id="tClock">0:00.0</span></div>
+  <div class="s" data-s="0"><small>S1</small><span>–</span></div>
+  <div class="s" data-s="1"><small>S2</small><span>–</span></div>
+  <div class="s" data-s="2"><small>S3</small><span>–</span></div>
+</div>
 <div class="lap" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span></div>
 
 <header class="hero" id="top">
+  <svg class="circuit" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path id="lapPath" class="track" pathLength="1000" d="M 980 112 C 1250 104 1372 176 1340 300 S 1170 420 1252 522 S 1398 772 1180 806 L 690 806 C 548 806 506 722 590 662 S 770 598 706 518 S 506 470 552 356 S 706 120 980 112 Z"/>
+    <path class="kerb" pathLength="1000" d="M 980 112 C 1250 104 1372 176 1340 300 S 1170 420 1252 522 S 1398 772 1180 806 L 690 806 C 548 806 506 722 590 662 S 770 598 706 518 S 506 470 552 356 S 706 120 980 112 Z"/>
+    <path class="car trail" pathLength="1000" d="M 980 112 C 1250 104 1372 176 1340 300 S 1170 420 1252 522 S 1398 772 1180 806 L 690 806 C 548 806 506 722 590 662 S 770 598 706 518 S 506 470 552 356 S 706 120 980 112 Z"/>
+    <path class="car" pathLength="1000" d="M 980 112 C 1250 104 1372 176 1340 300 S 1170 420 1252 522 S 1398 772 1180 806 L 690 806 C 548 806 506 722 590 662 S 770 598 706 518 S 506 470 552 356 S 706 120 980 112 Z"/>
+  </svg>
   <div class="wrap">
     <div class="topbar">
       <a class="mark" href="#top">AS<em>/</em>B</a>
@@ -255,6 +335,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
         </div>
         <div class="cols" aria-hidden="true"><span>Pos</span><span></span><span>Vulnerability</span><span>Sev</span><span>Risk</span></div>
         <ol id="rows" aria-live="off"></ol>
+        <div class="telemetry" id="telemetry" hidden>
+          <div class="lbl"><span>Telemetry: new advisories per day</span><span class="num" id="telePeak"></span></div>
+          <svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19d27a" stop-opacity=".35"/><stop offset="1" stop-color="#19d27a" stop-opacity="0"/></linearGradient></defs>
+            <path class="area" id="teleArea"/><path class="trace" id="teleTrace" pathLength="1000"/><circle class="peak" id="telePeakDot" r="3.5"/>
+          </svg>
+        </div>
         <div class="tower-foot" id="towerFoot">
           The most urgent real vulnerabilities my tool <a href="https://adhithyas-creator.github.io/UniVM/">UniVM</a> is tracking, ranked by exploitation and EPSS.
           <div class="key"><span><i style="border-color:var(--red)"></i>Critical</span><span><i style="border-color:var(--yellow)"></i>High</span><span><i style="border-color:#fff"></i>Medium</span><span style="color:var(--purple)">Purple: exploited in the wild</span></div>
@@ -268,7 +355,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
 <section id="work" data-sector="0">
   <div class="wrap">
     <div class="head">
-      <div><div class="sector"><b>S1</b>Sector 1</div><h2 class="big">Things I've built</h2></div>
+      <div><div class="sector"><b>S1</b>Sector 1</div><h2 class="big wipe">Things I've built</h2></div>
       <p>Security tools built to run against messy, real data: scattered vendor feeds, re-identifiable records, doctored video.</p>
     </div>
 
@@ -279,9 +366,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
         <p class="sub">Unified vulnerability manager in Rust. Started 2024, rebuilt December 2026.</p>
         <p>A water plant runs Siemens PLCs, Cisco switches and Fortinet firewalls side by side, and every vendor publishes its security advisories differently. UniVM reads all of them every six hours, merges them into one finding per CVE and tells you which ones hit the exact devices and firmware versions on your list.</p>
         <div class="splits num">
-          <div style="--c:var(--purple)"><b>7</b><span>advisory sources</span></div>
-          <div style="--c:var(--green)"><b>~3,000</b><span>findings, every 6h</span></div>
-          <div style="--c:var(--yellow)"><b>88</b><span>tests in CI</span></div>
+          <div style="--c:var(--purple)"><b data-to="7">7</b><span>advisory sources</span></div>
+          <div style="--c:var(--green)"><b data-to="3000" data-pre="~">~3,000</b><span>findings, every 6h</span></div>
+          <div style="--c:var(--yellow)"><b data-to="88">88</b><span>tests in CI</span></div>
         </div>
         <p class="tech">Reads CISA KEV and ICS, CSAF feeds from Siemens, Cisco, Schneider and Fortinet, and scrapes Moxa's site. Every feed is treated as untrusted input. Alerts go out as GitHub issues, email and RSS. It also powers the live timing tower at the top of this page.</p>
         <div class="links">
@@ -305,7 +392,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
         <p class="sub">Privacy-preserving data publishing in Python. December 2025 to January 2026.</p>
         <p>Deleting names doesn't make data anonymous. An age, a job and a country can still point to exactly one person. SafeData measures that risk for every record, then generalises the data until no one stands out.</p>
         <div class="splits num">
-          <div style="--c:var(--purple)"><b>6.1% → 0%</b><span>re-identifiable records</span></div>
+          <div style="--c:var(--purple)"><b data-from="6.1" data-to="0" data-dec="1" data-suf="%">0%</b><span>re-identifiable records, down from 6.1%</span></div>
           <div style="--c:var(--green)"><b>&lt;0.5%</b><span>rows suppressed</span></div>
         </div>
         <p class="tech">Tested on the 48,842-record UCI Adult dataset. Enforces k-anonymity and l-diversity with GDPR and India's DPDP Act in mind, with a Streamlit dashboard for the privacy and usefulness trade-off.</p>
@@ -335,7 +422,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
 <section class="dark" id="experience" data-sector="1">
   <div class="wrap">
     <div class="head">
-      <div><div class="sector"><b>S2</b>Sector 2</div><h2 class="big">Stints so far</h2></div>
+      <div><div class="sector"><b>S2</b>Sector 2</div><h2 class="big wipe">Stints so far</h2></div>
       <p>Security consulting, research and a stint applying forensics in a law office. Most recent first.</p>
     </div>
     <ol class="stints">
@@ -364,7 +451,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
 <section id="skills" data-sector="2">
   <div class="wrap">
     <div class="head">
-      <div><div class="sector"><b>S3</b>Sector 3</div><h2 class="big">Toolkit</h2></div>
+      <div><div class="sector"><b>S3</b>Sector 3</div><h2 class="big wipe">Toolkit</h2></div>
       <p>MS Cybersecurity at NYU Tandon, graduating May 2028. B.Tech in IT from Chennai Institute of Technology, CGPA 8.66.</p>
     </div>
     <div class="kit">
@@ -384,9 +471,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
 <section class="finish" id="contact">
   <div class="flag" aria-hidden="true"></div>
   <div class="wrap">
-    <h2 class="big">Box, box.</h2>
+    <div class="head" style="display:block;margin:0"><h2 class="big wipe">Box, box.</h2></div>
     <p>Hiring for summer 2027? I'm looking for a security internship in cybersecurity engineering or product security. Email me, or just ask about ICS security, privacy or anything on this page.</p>
     <a class="mail" href="mailto:adhithya.bharathy@gmail.com">adhithya.bharathy@gmail.com</a>
+    <div><div class="laptime" id="laptime" hidden><span>Your lap</span><span id="laptimeVal">0:00.000</span></div></div>
     <div class="actions">
       <a class="btn go-btn" href="assets/Adhithya_Resume.pdf"><span>Download resume</span></a>
       <a class="btn" href="https://github.com/AdhithyaS-creator"><span>GitHub</span></a>
@@ -471,7 +559,29 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
     if (m < 60) return m + " min ago";
     var h = Math.round(m / 60); return h < 48 ? h + " h ago" : Math.round(h / 24) + " days ago";
   }
+  var allFindings = [];
+  function telemetry(fs, when) {
+    var end = new Date(when); if (isNaN(end)) end = new Date();
+    var DAYS = 60, counts = new Array(DAYS).fill(0), day = 864e5;
+    var endDay = Math.floor(end.getTime() / day);
+    fs.forEach(function (f) {
+      if (!f.d) return; var t = Date.parse(f.d); if (isNaN(t)) return;
+      var k = DAYS - 1 - (endDay - Math.floor(t / day)); if (k >= 0 && k < DAYS) counts[k]++;
+    });
+    var max = Math.max.apply(null, counts); if (max < 2) return;
+    var W = 300, H = 52, pts = counts.map(function (c, i) { return [i * W / (DAYS - 1), H - (c / max) * (H - 6) + 2]; });
+    var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+    document.getElementById("teleTrace").setAttribute("d", d);
+    document.getElementById("teleArea").setAttribute("d", d + " L " + W + " 56 L 0 56 Z");
+    var pk = counts.indexOf(max), dot = document.getElementById("telePeakDot");
+    dot.setAttribute("cx", pts[pk][0]); dot.setAttribute("cy", pts[pk][1]);
+    var pdate = new Date((endDay - (DAYS - 1 - pk)) * day);
+    document.getElementById("telePeak").textContent = "Peak " + max + " on " + pdate.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+    var tel = document.getElementById("telemetry"); tel.hidden = false;
+    setTimeout(function () { tel.classList.add("drawn"); }, reduce ? 0 : 900);
+  }
   function start(findings, total, exploited, when, live) {
+    allFindings = findings;
     list = findings.slice().sort(rank).slice(0, 50);
     if (!list.length) return;
     render();
@@ -480,6 +590,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
     note.textContent = (live ? "Live data, updated " : "Snapshot, taken ") + ago(when) + ". Tracking " + Number(total).toLocaleString("en-US") +
       " vulnerabilities, " + Number(exploited).toLocaleString("en-US") + " exploited in the wild.";
     foot.insertBefore(note, foot.querySelector(".key"));
+    telemetry(allFindings, when);
     if (!reduce && list.length > PER) {
       setInterval(function () { if (paused || document.hidden) return; page = (page + 1) % Math.ceil(list.length / PER); render(); }, 6500);
     }
@@ -502,16 +613,73 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   /* ---------- lap progress ---------- */
   var secs = Array.prototype.slice.call(document.querySelectorAll("[data-sector]"));
   var lap = document.querySelector(".lap"), segs = lap.querySelectorAll("span");
+  var timer = document.getElementById("timer"), clock = document.getElementById("tClock");
+  var tStart = performance.now(), splits = [null, null, null], lastSplit = 0, finished = false, finalMs = 0;
+  function fmtT(ms, dec) {
+    var m = Math.floor(ms / 60000), s = (ms % 60000) / 1000;
+    var sTxt = s.toFixed(dec); if (s < 10) sTxt = "0" + sTxt;
+    return m + ":" + sTxt;
+  }
+  function tick() {
+    if (!finished) clock.textContent = fmtT(performance.now() - tStart, 1);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
   function progress() {
     var vh = window.innerHeight, all = true;
+    timer.classList.toggle("show", window.scrollY > vh * 0.5);
     secs.forEach(function (s, i) {
       var r = s.getBoundingClientRect();
       var p = Math.max(0, Math.min(1, (vh - r.top) / (r.height + vh * 0.25)));
       segs[i].firstChild.style.width = (p * 100) + "%";
       segs[i].classList.toggle("done", p >= 1);
       if (p < 1) all = false;
+      if (p >= 1 && splits[i] === null && (i === 0 || splits[i - 1] !== null)) {
+        var now = performance.now() - tStart; splits[i] = now - lastSplit; lastSplit = now;
+        var box = timer.querySelector('[data-s="' + i + '"]');
+        box.lastChild.textContent = (splits[i] / 1000).toFixed(3);
+        box.classList.add("done"); if (!reduce) { box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash"); }
+      }
     });
     lap.classList.toggle("finished", all);
+    if (all && splits[2] !== null && !finished) {
+      finished = true; finalMs = performance.now() - tStart;
+      clock.textContent = fmtT(finalMs, 3); timer.classList.add("finished");
+      document.getElementById("laptimeVal").textContent = fmtT(finalMs, 3);
+      document.getElementById("laptime").hidden = false;
+    }
+  }
+
+  /* ---------- scroll-in effects ---------- */
+  function countUp(el) {
+    var to = parseFloat(el.dataset.to), from = el.dataset.from ? parseFloat(el.dataset.from) : 0;
+    var dec = +(el.dataset.dec || 0), pre = el.dataset.pre || "", suf = el.dataset.suf || "";
+    function out(v, end) { return pre + (end && to % 1 === 0 ? to.toLocaleString("en-US") : dec ? v.toFixed(dec) : Math.round(v).toLocaleString("en-US")) + suf; }
+    if (reduce) { el.textContent = out(to, true); return; }
+    var t0 = performance.now(), dur = 1400;
+    (function step(t) {
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = out(from + (to - from) * e, k >= 1);
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target; io.unobserve(el);
+        if (el.dataset.to !== undefined) countUp(el);
+        else if (el.classList.contains("head")) { var h = el.querySelector("h2.wipe"); if (h) h.classList.add("in"); }
+        else el.classList.add("in");
+      });
+    }, { threshold: 0.35 });
+    document.querySelectorAll("[data-to], .head, .stints li").forEach(function (el) {
+      if (el.dataset.to !== undefined && el.dataset.from !== undefined) el.textContent = (el.dataset.pre || "") + parseFloat(el.dataset.from).toFixed(+(el.dataset.dec || 0)) + (el.dataset.suf || "");
+      io.observe(el);
+    });
+  } else {
+    document.querySelectorAll("h2.wipe, .stints li").forEach(function (el) { el.classList.add("in"); });
+    document.querySelectorAll("[data-to]").forEach(function (el) { countUp(el); });
   }
   window.addEventListener("scroll", progress, { passive: true });
   window.addEventListener("resize", progress);
