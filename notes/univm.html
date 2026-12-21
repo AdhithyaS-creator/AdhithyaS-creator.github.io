@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniVM race notes · Adhithya Siva Shankara Bharathy</title>
+<meta name="description" content="How I rebuilt UniVM, a Rust tool that merges IT and OT security advisories from seven sources and matches them to the devices on a plant floor: the problem, the first version, how it works and what I'd change.">
+<meta property="og:title" content="UniVM race notes: rebuilding a vulnerability manager in Rust">
+<meta property="og:description" content="The problem, the first version, how it works and what I'd change.">
+<meta property="og:image" content="https://adhithyas-creator.github.io/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/notes.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap wide bar">
+    <a class="mark" href="/">AS<em>/</em>B</a>
+    <a href="/#work">Back to all projects</a>
+  </div>
+  <div class="wrap head">
+    <span class="board">Race engineer's notes</span>
+    <h1>UniVM</h1>
+    <p class="lede">A vulnerability manager for industrial sites, written in Rust. It reads seven security feeds every six hours, merges them into one finding per CVE and says which ones hit the exact devices on a plant's asset list.</p>
+    <div class="meta">
+      <span>Rust</span><span>2024, rebuilt Dec 2026</span><span>Solo project</span>
+      <a href="https://adhithyas-creator.github.io/UniVM/">Live dashboard</a>
+      <a href="https://github.com/AdhithyaS-creator/UniVM">Source code</a>
+    </div>
+  </div>
+</header>
+
+<nav class="weekend" aria-label="Sections">
+  <ol>
+    <li><a href="#practice"><b>FP</b>Practice</a></li>
+    <li><a href="#qualifying"><b>Q</b>Qualifying</a></li>
+    <li><a href="#race"><b>R</b>Race</a></li>
+    <li><a href="#debrief"><b>D</b>Debrief</a></li>
+  </ol>
+</nav>
+
+<main>
+<article class="wrap">
+
+<section id="practice">
+  <div class="sess"><b>FP</b><span>Practice: the problem</span></div>
+  <h2>Which of these actually hits my plant?</h2>
+  <p>A water treatment plant doesn't run one vendor's kit. It runs Siemens PLCs next to Schneider controllers, Moxa serial servers, Cisco switches and a Fortinet firewall at the edge. Each of those vendors publishes security advisories in its own place and, until recently, its own format. CISA republishes many of them as ICS advisories, and separately keeps a list of vulnerabilities known to be exploited in the wild.</p>
+  <p>So the same CVE can show up three times, from three sources, with three different severity scores, and none of them answers the only question an operator cares about: <strong>does this affect the devices and firmware versions I actually have?</strong></p>
+  <p>That's what UniVM is for. The goal was narrow on purpose:</p>
+  <ul>
+    <li>Collect advisories from vendors and government feeds automatically.</li>
+    <li>Merge them so each CVE is one finding, not three.</li>
+    <li>Rank by what matters: is it being exploited, how severe is it, how likely is an attack soon.</li>
+    <li>Match findings against an asset inventory, down to the order number and firmware version.</li>
+  </ul>
+  <p>I wrote it in Rust. Part of that was practical: a single binary with no runtime, and a type system that forces you to deal with every missing field when you're parsing input you don't control. Part of it was that I wanted to get properly good at Rust, and a project that parses hostile data all day is a good teacher.</p>
+</section>
+
+<section id="qualifying">
+  <div class="sess"><b>Q</b><span>Qualifying: the first version</span></div>
+  <h2>Starting again from an empty repo</h2>
+  <p>The first UniVM dates back to 2024. I lost that code, and with it most of the detail of how it worked. Rather than try to remember it, I rebuilt it from scratch in December 2026, one stage at a time, with each stage tested against live data before moving on.</p>
+  <p>The easy start was CISA's Known Exploited Vulnerabilities list: one clean JSON file. The real work began with <strong>CSAF</strong>, the machine-readable advisory format that Siemens, Cisco, Schneider, Fortinet and CISA now publish. In theory it's a standard. In practice every publisher finds it differently and fills it differently:</p>
+  <ul>
+    <li><strong>Discovery:</strong> Siemens lists advisories in a ROLIE feed, Cisco and Schneider in a <code>changes.csv</code> file, CISA in a directory on GitHub, and Fortinet in an RSS feed that links to each CSAF document.</li>
+    <li><strong>Product names:</strong> my first Cisco run produced findings whose "product" was just a version string, like <code>15.2(4)M</code>. Cisco puts the product family higher up in a nested product tree, so I had to walk the tree and stitch names back together.</li>
+    <li><strong>Shared components:</strong> one CVE in a common library can affect several vendors. My first merge kept only one of them, which hid exactly the cross-vendor cases that matter in OT. Findings now carry a list of vendors.</li>
+  </ul>
+  <div class="radio" role="note" aria-label="Team radio">
+    <div class="who"><i></i>Engineer, first Fortinet run</div>
+    <div class="msg">Box, box. Fortinet findings are coming through with products missing.</div>
+    <div class="who"><i></i>Me</div>
+    <div class="msg reply">Copy. They list the same CVE once per product, and each copy was overwriting the last.</div>
+    <p class="after">Fortinet repeats a CVE inside one document for each affected product. My parser stored them by CVE, so only the last product survived. The fix was to merge repeated entries inside a document before storing them, and to add a test using a real Fortinet advisory saved as a fixture.</p>
+  </div>
+  <p>Moxa doesn't publish CSAF at all, so UniVM scrapes its advisory pages. Scrapers break silently when a site is redesigned, so I made this one loud: it checks for the landmarks it needs (the advisory title, the scoring table, the affected-products table) and fails with an error naming the missing piece rather than quietly returning nothing. The tests take real saved pages and break them on purpose to prove each check fires.</p>
+</section>
+
+<section id="race">
+  <div class="sess"><b>R</b><span>Race: how it works</span></div>
+  <h2>Every six hours, on its own</h2>
+  <div class="pipe" aria-label="Pipeline steps">
+    <div><b>Fetch</b>7 sources, with retries and size limits</div>
+    <div><b>Parse</b>CSAF, JSON, CSV, RSS, HTML</div>
+    <div><b>Store</b>SQLite, with first-seen dates</div>
+    <div><b>Merge</b>One finding per CVE</div>
+    <div><b>Enrich</b>CVSS scores and EPSS odds</div>
+    <div><b>Match</b>Against the asset list</div>
+    <div><b>Alert</b>Issue, email, RSS, dashboard</div>
+  </div>
+  <p>A GitHub Actions workflow runs the whole pipeline every six hours. The database lives in the Actions cache between runs, so each run only reports what changed: <strong>new</strong> findings, findings that are <strong>now exploited</strong>, and findings whose <strong>severity went up</strong>. Those go out as a GitHub issue, an optional email and an RSS feed, and the dashboard is rebuilt and published to GitHub Pages.</p>
+  <div class="splits">
+    <div style="--c:var(--purple)"><b>7</b><span>live sources</span></div>
+    <div style="--c:var(--green)"><b>3,000+</b><span>findings tracked</span></div>
+    <div style="--c:var(--yellow)"><b>89</b><span>automated tests</span></div>
+    <div style="--c:var(--red)"><b>6h</b><span>refresh cycle</span></div>
+  </div>
+  <h3>Merging and ranking</h3>
+  <p>When sources disagree, the vendor wins over CISA's republished advisory, which wins over an aggregator. If a vendor gives no score, UniVM looks up the official CVE record. It adds the <strong>EPSS</strong> score from FIRST, the probability that a vulnerability is exploited in the next 30 days, which is a far better way to sort a long list than CVSS alone.</p>
+  <h3>Matching against real assets</h3>
+  <p>The demo inventory is a fictional water treatment plant with 18 assets. A match is <strong>exact</strong> when a Siemens order number like <code>6ES7518-4AX00-1AB0</code> appears in the advisory, and <strong>likely</strong> when the product name matches. Then the version is checked. Vendors write version ranges in every way imaginable ("prior to V4.2", "V1.15 and earlier", "All versions", <code>vers:</code> ranges, Cisco's explicit release lists), and each of those needed handling.</p>
+  <h3>Treating every feed as hostile</h3>
+  <p>Everything UniVM reads is written by someone else, so it's treated as untrusted. Downloads are capped in size, redirects must stay on HTTPS, feed links must stay on the publisher's own host, and text is escaped before it goes into an issue, an email or the dashboard, which also inserts it only as text, never as HTML. The CI pipeline runs a dependency audit, and its actions are pinned to exact commits.</p>
+  <div class="radio" role="note" aria-label="Team radio">
+    <div class="who"><i></i>Engineer, before the first enrichment run</div>
+    <div class="msg">Heads up: this run will report about 1,800 severity increases.</div>
+    <div class="who"><i></i>Me</div>
+    <div class="msg reply">Negative. Those findings had no score before. That's not an increase.</div>
+    <p class="after">The first time enrichment ran, it gave scores to findings that previously had none, and my change detection saw "no severity" to "high" as a severity rise. That would have buried the real alerts. A rise now only counts if the old severity was actually known. The same thinking applies to new sources: when Schneider, Fortinet and Moxa were added, their 28 existing advisories were recorded as a baseline rather than reported as new.</p>
+  </div>
+</section>
+
+<section id="debrief">
+  <div class="sess"><b>D</b><span>Debrief: what I'd change</span></div>
+  <h2>What the data taught me</h2>
+  <div class="debrief">
+    <h3>Alert quality is about baselines, not parsers</h3>
+    <p>Most of my near-misses weren't parsing bugs. They were cases where correct data would have produced a flood of technically true but useless alerts. If I started again, I'd design change detection first.</p>
+  </div>
+  <div class="debrief">
+    <h3>Generic product names are the weak spot</h3>
+    <p>CISA sometimes calls a product just "IOS", which also matches assets running IOS XE. UniVM marks those as "likely, confirm" rather than pretending to be sure. I considered machine-learning matching here, but it's only worth adding with measured precision and recall against labelled examples, and I'd rather ship an honest "confirm" than a confident guess.</p>
+  </div>
+  <div class="debrief">
+    <h3>The cache is a single point of memory</h3>
+    <p>Keeping the database in the Actions cache makes the project free to run, but if the cache is ever evicted the next run starts from a fresh baseline. That's safe (no alert flood), but history is lost. For a real deployment I'd move the database to durable storage.</p>
+  </div>
+  <p>The thing I'm proudest of isn't any one feature. It's that UniVM has run unattended every six hours since the rebuild, and when something odd turns up in a feed, it says so loudly instead of guessing.</p>
+</section>
+
+</article>
+</main>
+
+<div class="next">
+  <div class="wrap">
+    <div><small>Next race</small><b>SafeData race notes</b></div>
+    <a class="btn go" href="/notes/safedata.html"><span>Read the SafeData notes</span></a>
+  </div>
+</div>
+<footer><div class="wrap">© 2026 Adhithya Siva Shankara Bharathy · <a href="/">Back to the portfolio</a></div></footer>
+
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll(".weekend a"));
+  if (!("IntersectionObserver" in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id); });
+    });
+  }, { rootMargin: "-40% 0px -55% 0px" });
+  document.querySelectorAll("article section").forEach(function (s) { io.observe(s); });
+})();
+</script>
+</body>
+</html>

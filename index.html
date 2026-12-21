@@ -478,6 +478,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
         <p class="tech">Reads CISA KEV and ICS, CSAF feeds from Siemens, Cisco, Schneider and Fortinet, and scrapes Moxa's site. Every feed is treated as untrusted input. Alerts go out as GitHub issues, email and RSS. The feed on the left is UniVM running live.</p>
         <div class="links">
           <a class="btn go-btn" href="https://adhithyas-creator.github.io/UniVM/"><span>Open the live dashboard</span></a>
+          <a class="btn" href="/notes/univm.html"><span>Race notes</span></a>
           <a class="btn" href="https://github.com/AdhithyaS-creator/UniVM"><span>Read the code</span></a>
         </div>
       </div>
@@ -495,14 +496,15 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
       <div>
         <h3>SafeData</h3>
         <p class="sub">Privacy-preserving data publishing in Python. December 2025 to January 2026.</p>
-        <p>Deleting names doesn't make data anonymous. An age, a job and a country can still point to exactly one person. SafeData measures that risk for every record, then generalises the data until no one stands out.</p>
+        <p>Deleting names doesn't make data anonymous. Age, sex, education and country together can still point to exactly one person. SafeData measures that risk for every record, then generalises the data until no one stands out.</p>
         <div class="splits num sd-splits" id="sdSplits">
           <div id="sdReid" style="--c:var(--red)"><b id="sdReidVal">6.1%</b><span id="sdReidLbl">records anyone could re-identify</span></div>
           <div id="sdSupp" style="--c:#8a8aa0"><b id="sdSuppVal">0%</b><span id="sdSuppLbl">rows removed so far</span></div>
         </div>
         <p class="tech">Tested on the 48,842-record UCI Adult dataset. Enforces k-anonymity and l-diversity with GDPR and India's DPDP Act in mind, with a Streamlit dashboard for the privacy and usefulness trade-off.</p>
         <div class="links">
-          <a class="btn go-btn" href="https://github.com/AdhithyaS-creator/SafeData"><span>Read the code</span></a>
+          <a class="btn go-btn" href="/notes/safedata.html"><span>Race notes</span></a>
+          <a class="btn" href="https://github.com/AdhithyaS-creator/SafeData"><span>Read the code</span></a>
         </div>
       </div>
     </article>
@@ -923,7 +925,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
     gone.forEach(function (k) { cells[k].classList.toggle("gone", safe); });
     cap.innerHTML = safe
       ? "<b>0 of 500 stand out.</b> Every record now shares its quasi-identifiers with at least four others, and only about 2 rows (under 0.5%) had to be removed."
-      : "<b>About 31 of every 500 records are unique</b> on their age, education, job, country and other quasi-identifiers, so each one can be linked back to a single person.";
+      : "<b>About 31 of every 500 records are unique</b> on their age, sex, education and country, so each one can be linked back to a single person.";
   }
   rawBtn.addEventListener("click", function () { show(false); });
   safeBtn.addEventListener("click", function () { show(true); });
