@@ -397,7 +397,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
           </svg>
         </div>
         <div class="tower-foot" id="towerFoot">
-          The most urgent real vulnerabilities my tool <a href="https://adhithyas-creator.github.io/UniVM/">UniVM</a> is tracking, ranked by exploitation and EPSS.
+          The newest exploited or critical vulnerabilities my tool <a href="https://adhithyas-creator.github.io/UniVM/">UniVM</a> is tracking. Risk is the chance of exploitation in the next 30 days (EPSS).
           <div class="key"><span><i style="border-color:var(--red)"></i>Critical</span><span><i style="border-color:var(--yellow)"></i>High</span><span><i style="border-color:#fff"></i>Medium</span><span style="color:var(--purple)">Purple: exploited in the wild</span></div>
         </div>
       </aside>
@@ -604,10 +604,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
       x: f.exploited ? 1 : 0, e: f.epss, k: f.cvss, d: f.published };
   }
   function rank(a, b) {
-    return (b.x - a.x) || ((b.e || 0) - (a.e || 0)) || ((b.k || 0) - (a.k || 0)) || String(b.d || "").localeCompare(String(a.d || ""));
+    return String(b.d || "").localeCompare(String(a.d || "")) || (b.x - a.x) || ((b.k || 0) - (a.k || 0)) || ((b.e || 0) - (a.e || 0));
   }
   function risk(f) {
-    if (f.e != null) return (f.e * 100).toFixed(1) + "%";
+    if (f.e != null) { var pc = f.e * 100; return pc >= 99.5 ? ">99%" : pc < 0.1 ? "<0.1%" : pc.toFixed(pc < 10 ? 1 : 0) + "%"; }
     if (f.k != null) return Number(f.k).toFixed(1);
     return f.x ? "KEV" : "–";
   }
@@ -665,7 +665,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   }
   function start(findings, total, exploited, when, live) {
     allFindings = findings;
-    list = findings.slice().sort(rank).slice(0, 50);
+    list = findings.filter(function (f) { return f.x || f.s === "C"; }).sort(rank).slice(0, 50);
     if (!list.length) return;
     render();
     var foot = document.getElementById("towerFoot");
