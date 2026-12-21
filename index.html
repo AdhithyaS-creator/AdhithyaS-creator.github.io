@@ -79,9 +79,9 @@ a { color: inherit; }
 .slot { display: inline-flex; align-items: center; gap: 12px; margin: 0 0 20px; font-weight: 600; color: #d6d6e2; font-size: 17px; }
 .slot .p1 { background: #fff; color: var(--asphalt); font-weight: 900; padding: 1px 10px; border-radius: 3px; transform: skewX(-10deg); }
 .intro-name { margin: 0; line-height: .92; }
-.intro-name .given { display: block; font-weight: 400; font-size: clamp(26px, 3.6vw, 46px); color: #dcdce8; }
+.intro-name .given { display: block; font-weight: 400; font-size: clamp(20px, 2.6vw, 34px); color: var(--mute-d); margin-top: 10px; letter-spacing: .01em; }
 .intro-name .surname { display: block; font-weight: 900; text-transform: uppercase; font-size: clamp(54px, 8.5vw, 116px); letter-spacing: -.02em; }
-.intro-role { margin: 14px 0 38px; color: var(--mute-d); font-size: 18px; }
+.intro-role { margin: 22px 0 38px; color: var(--mute-d); font-size: 18px; }
 .lights.big { gap: 16px; margin: 0 0 18px; justify-content: center; }
 .lights.big .pod { padding: 12px 10px; gap: 10px; border-radius: 12px; }
 .lights.big .pod b { width: 40px; height: 40px; }
@@ -162,8 +162,8 @@ body.locked { overflow: hidden; }
 .laptime[hidden] { display: none; }
 
 h1 { margin: 0; line-height: .92; letter-spacing: -.01em; }
-h1 .given { display: block; font-weight: 400; font-size: clamp(34px, 4.6vw, 64px); color: #dcdce8; }
-h1 .surname { display: block; font-weight: 900; text-transform: uppercase; font-size: clamp(60px, 9.4vw, 140px); letter-spacing: -.02em; margin-top: 6px; }
+h1 .given { display: block; font-weight: 400; font-size: clamp(24px, 3.2vw, 44px); color: var(--mute-d); letter-spacing: .01em; margin-top: 10px; }
+h1 .surname { display: block; font-weight: 900; text-transform: uppercase; font-size: clamp(60px, 9.4vw, 140px); letter-spacing: -.02em; }
 .role { display: flex; align-items: center; gap: 14px; margin: 26px 0 0; font-size: clamp(18px, 1.7vw, 22px); color: #e4e4ee; max-width: 620px; line-height: 1.45; }
 .role::before { content: ""; flex: 0 0 6px; align-self: stretch; background: var(--red); border-radius: 2px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
@@ -331,7 +331,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   </div>
   <div class="intro-body">
     <p class="slot"><span class="p1">P1</span>On the grid: my security portfolio</p>
-    <h1 class="intro-name" id="introName"><span class="given">Adhithya Siva Shankara</span><span class="surname">Bharathy</span></h1>
+    <h1 class="intro-name" id="introName"><span class="surname">Adhithya</span><span class="given">Siva Shankara Bharathy</span></h1>
     <p class="intro-role">Security engineer, MS Cybersecurity at NYU Tandon</p>
 
     <div class="lights big" id="lights" aria-hidden="true">
@@ -373,7 +373,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
     </div>
     <div class="grid" id="grid">
       <div>
-        <h1 class="reveal"><span class="given">Adhithya Siva Shankara</span><span class="surname">Bharathy</span></h1>
+        <h1 class="reveal"><span class="surname">Adhithya</span><span class="given">Siva Shankara Bharathy</span></h1>
         <p class="role reveal r2">Security engineer. I build tools that find the vulnerabilities that matter to the hardware you actually run. MS Cybersecurity at NYU Tandon.</p>
         <div class="actions reveal r3">
           <a class="btn go-btn" href="#work"><span>See my work</span></a>
