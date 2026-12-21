@@ -107,17 +107,8 @@ body.locked { overflow: hidden; }
 .js .go .reveal { opacity: 1; transform: none; filter: none; }
 .js .go .reveal.r2 { transition-delay: .14s; }
 .js .go .reveal.r3 { transition-delay: .28s; }
-.js .tower.reveal { transform: translateX(70px) skewX(-6deg); }
-.js .go .tower.reveal { transform: none; }
-
-/* racing line behind the hero */
-.circuit { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.circuit .track { fill: none; stroke: #23233a; stroke-width: 14; stroke-linejoin: round; }
-.circuit .kerb { fill: none; stroke: #1b1b2b; stroke-width: 2; stroke-dasharray: 4 10; }
-.circuit .car { fill: none; stroke: var(--red); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 22 978;
-  filter: drop-shadow(0 0 6px rgba(225,6,0,.9)); animation: lapcar 14s linear infinite; }
-.circuit .car.trail { stroke: rgba(225,6,0,.25); stroke-width: 5; stroke-dasharray: 90 910; filter: none; animation: lapcar 14s linear infinite; animation-delay: -.25s; }
-@keyframes lapcar { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+.js .career.reveal { transform: translateX(70px) skewX(-6deg); }
+.js .go .career.reveal { transform: none; }
 
 /* telemetry trace */
 .telemetry { padding: 12px 16px 4px; background: var(--carbon); border-top: 1px solid #2a2a3c; }
@@ -177,14 +168,48 @@ h1 .surname { display: block; font-weight: 900; text-transform: uppercase; font-
 .btn.go-btn { background: var(--red); border-color: var(--red); }
 .btn.go-btn:hover { background: #fff; border-color: #fff; color: var(--asphalt); }
 
+/* career circuit */
+.career { background: rgba(10,10,16,.7); border-radius: 12px; box-shadow: 0 0 0 1px #2a2a3c, 0 30px 60px rgba(0,0,0,.35); overflow: hidden; }
+.cc-head { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 18px 0; }
+.cc-head h2 { margin: 0; font-size: 18px; font-weight: 700; }
+.cc-head span { font-size: 13.5px; color: var(--mute-d); font-weight: 600; }
+#cc { display: block; width: 100%; height: auto; padding: 6px 10px 0; }
+.cc-track { fill: none; stroke: #2a2a3e; stroke-width: 26; stroke-linejoin: round; }
+.cc-line { fill: none; stroke: #3a3a52; stroke-width: 1.5; stroke-dasharray: 6 8; }
+.cc-done { fill: none; stroke: var(--purple); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0 1000; opacity: .85; }
+.cc-turn { cursor: pointer; outline: none; }
+.cc-turn circle { fill: #15151e; stroke: #fff; stroke-width: 2.5; transition: fill .2s, stroke .2s, r .2s; }
+.cc-turn text { fill: #fff; font-weight: 900; font-size: 11.5px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.cc-turn.passed circle { stroke: var(--purple); }
+.cc-turn.active circle { fill: var(--red); stroke: #fff; r: 17; }
+.cc-turn:focus-visible circle { stroke: var(--yellow); stroke-width: 4; }
+.cc-turn .lbl { fill: var(--mute-d); font-weight: 600; font-size: 11.5px; }
+.cc-glow { fill: rgba(225,6,0,.3); }
+.cc-dot { fill: var(--red); stroke: #fff; stroke-width: 2; }
+.cc-info { display: flex; gap: 14px; align-items: flex-start; padding: 12px 18px 16px; background: var(--carbon); min-height: 96px; }
+.cc-t { flex: none; background: var(--red); color: #fff; font-weight: 900; font-size: 18px; padding: 4px 10px; border-radius: 3px; transform: skewX(-10deg); min-width: 46px; text-align: center; }
+.cc-info.finish .cc-t { background: #fff; color: var(--asphalt); }
+.cc-info small { display: block; color: var(--yellow); font-weight: 700; font-size: 13.5px; }
+.cc-info b { display: block; font-size: 19px; line-height: 1.25; }
+.cc-info #ccNote { display: block; color: #cfcfe0; font-size: 15px; line-height: 1.4; margin-top: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* driver stats lower-third */
+.stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 0; margin: 30px 0 0; }
+.stats div { padding: 4px 22px 4px 14px; border-left: 3px solid var(--red); }
+.stats div + div { border-left-color: #3a3a52; }
+.stats dt { font-size: 13.5px; color: var(--mute-d); font-weight: 600; }
+.stats dd { margin: 0; font-size: 34px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
+
 /* timing tower */
-.tower { background: rgba(10,10,16,.85); border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px #2a2a3c, 0 30px 60px rgba(0,0,0,.35); }
+.tower .explain { margin: 0; padding: 10px 16px 4px; font-size: 14px; color: #cfcfe0; line-height: 1.45; background: #0f0f17; }
+.tower { background: #0f0f17; color: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px #2a2a3c, 0 30px 60px rgba(0,0,0,.35); }
 .tower-head { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 16px 12px; background: var(--carbon); }
-.tower-head h2 { margin: 0; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+.tower-head h4 { margin: 0; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
 .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); animation: blink 1.4s steps(2, start) infinite; }
 @keyframes blink { to { visibility: hidden; } }
 .tower-head .lapno { font-size: 14px; color: var(--mute-d); font-weight: 600; }
-.cols, .row { display: grid; grid-template-columns: 34px 6px 1fr 32px 62px; gap: 10px; align-items: center; padding: 0 16px; }
+.cols, .row { display: grid; grid-template-columns: 34px 6px 1fr 36px 74px; gap: 10px; align-items: center; padding: 0 16px; }
 .cols { font-size: 12.5px; color: var(--mute-d); padding-top: 8px; padding-bottom: 6px; font-weight: 600; }
 .cols span:last-child, .row .val { text-align: right; }
 #rows { list-style: none; margin: 0; padding: 0 0 6px; min-height: 452px; }
@@ -300,7 +325,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   #dots { grid-template-columns: repeat(20, 1fr); }
   .timer { right: 10px; bottom: 10px; font-size: 12px; }
   .timer .t { min-width: 78px; padding: 4px 8px; } .timer .s { min-width: 54px; padding: 4px 6px; }
-  .circuit { opacity: .55; }
+  .stats { grid-template-columns: repeat(2, auto); gap: 10px 0; }
   .hero::before { width: 6px; }
   .lights { gap: 9px; }
   .pod b { width: 20px; height: 20px; }
@@ -310,9 +335,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   .live-dot { animation: none; }
   #rows.swap .row { animation: none; }
   .reveal, .shot, .btn, #dots i { transition: none; }
-  .js .reveal, .js .tower.reveal { transform: none; filter: none; }
-  .circuit .car, .flag, .timer .s.flash { animation: none; }
-  .circuit .car { stroke-dashoffset: 300; } .circuit .car.trail { display: none; }
+  .js .reveal, .js .career.reveal { transform: none; filter: none; }
+  .flag, .timer .s.flash { animation: none; }
   .telemetry .trace { stroke-dashoffset: 0; } .telemetry.drawn .trace { animation: none; }
   .js h2.big.wipe { clip-path: none; transition: none; }
   .js .stints .tyre, .js .stints li > div { transition: none; }
@@ -355,12 +379,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
 <div class="lap" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span></div>
 
 <header class="hero" id="top">
-  <svg class="circuit" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <path id="lapPath" class="track" pathLength="1000" d="M 980 112 C 1250 104 1372 176 1340 300 S 1170 420 1252 522 S 1398 772 1180 806 L 690 806 C 548 806 506 722 590 662 S 770 598 706 518 S 506 470 552 356 S 706 120 980 112 Z"/>
-    <path class="kerb" pathLength="1000" d="M 980 112 C 1250 104 1372 176 1340 300 S 1170 420 1252 522 S 1398 772 1180 806 L 690 806 C 548 806 506 722 590 662 S 770 598 706 518 S 506 470 552 356 S 706 120 980 112 Z"/>
-    <path class="car trail" pathLength="1000" d="M 980 112 C 1250 104 1372 176 1340 300 S 1170 420 1252 522 S 1398 772 1180 806 L 690 806 C 548 806 506 722 590 662 S 770 598 706 518 S 506 470 552 356 S 706 120 980 112 Z"/>
-    <path class="car" pathLength="1000" d="M 980 112 C 1250 104 1372 176 1340 300 S 1170 420 1252 522 S 1398 772 1180 806 L 690 806 C 548 806 506 722 590 662 S 770 598 706 518 S 506 470 552 356 S 706 120 980 112 Z"/>
-  </svg>
   <div class="wrap">
     <div class="topbar">
       <a class="mark" href="#top">AS<em>/</em>B</a>
@@ -375,6 +393,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
       <div>
         <h1 class="reveal"><span class="surname">Adhithya</span><span class="given">Siva Shankara Bharathy</span></h1>
         <p class="role reveal r2">Security engineer. I build tools that find the vulnerabilities that matter to the hardware you actually run. MS Cybersecurity at NYU Tandon.</p>
+        <dl class="stats reveal r3">
+          <div><dt>Projects</dt><dd>4</dd></div>
+          <div><dt>Stints</dt><dd>3</dd></div>
+          <div><dt>Hackathon wins</dt><dd>1</dd></div>
+          <div><dt>Live feeds</dt><dd>7</dd></div>
+        </dl>
         <div class="actions reveal r3">
           <a class="btn go-btn" href="#work"><span>See my work</span></a>
           <a class="btn" href="https://github.com/AdhithyaS-creator"><span>GitHub</span></a>
@@ -382,24 +406,22 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
         </div>
       </div>
 
-      <aside class="tower reveal r2" aria-labelledby="tower-title">
-        <div class="tower-head">
-          <h2 id="tower-title"><span class="live-dot" aria-hidden="true"></span>Live timing</h2>
-          <span class="lapno num" id="lapno">Positions 1–10</span>
+      <aside class="career reveal r2" aria-labelledby="cc-title">
+        <div class="cc-head"><h2 id="cc-title">My career, as one lap</h2><span>Hover or tap a turn</span></div>
+        <svg id="cc" viewBox="0 0 600 470" role="img" aria-label="A race track where each numbered turn is a career milestone, listed below">
+          <path id="ccTrack" class="cc-track" d="M 300 40 C 470 34 560 80 545 160 S 450 230 500 290 S 580 420 460 430 L 170 430 C 90 430 66 380 112 345 S 215 305 178 260 S 60 230 88 160 S 160 46 300 40 Z"/>
+          <path class="cc-line" d="M 300 40 C 470 34 560 80 545 160 S 450 230 500 290 S 580 420 460 430 L 170 430 C 90 430 66 380 112 345 S 215 305 178 260 S 60 230 88 160 S 160 46 300 40 Z"/>
+          <path id="ccDone" class="cc-done" pathLength="1000" d="M 300 40 C 470 34 560 80 545 160 S 450 230 500 290 S 580 420 460 430 L 170 430 C 90 430 66 380 112 345 S 215 305 178 260 S 60 230 88 160 S 160 46 300 40 Z"/>
+          <g class="cc-flag" transform="translate(292 22)"><rect width="16" height="36" fill="url(#chk)"/></g>
+          <defs><pattern id="chk" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#15151e"/><rect x="4" y="4" width="4" height="4" fill="#15151e"/></pattern></defs>
+          <g id="ccCar"><circle r="20" class="cc-glow"/><circle r="8" class="cc-dot"/></g>
+          <g id="ccTurns"></g>
+        </svg>
+        <div class="cc-info" id="ccInfo" aria-live="polite">
+          <span class="cc-t" id="ccT">T1</span>
+          <div><small id="ccWhen"></small><b id="ccTitle"></b><span id="ccNote"></span></div>
         </div>
-        <div class="cols" aria-hidden="true"><span>Pos</span><span></span><span>Vulnerability</span><span>Sev</span><span>Risk</span></div>
-        <ol id="rows" aria-live="off"></ol>
-        <div class="telemetry" id="telemetry" hidden>
-          <div class="lbl"><span>Telemetry: new advisories per day</span><span class="num" id="telePeak"></span></div>
-          <svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true">
-            <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19d27a" stop-opacity=".35"/><stop offset="1" stop-color="#19d27a" stop-opacity="0"/></linearGradient></defs>
-            <path class="area" id="teleArea"/><path class="trace" id="teleTrace" pathLength="1000"/><circle class="peak" id="telePeakDot" r="3.5"/>
-          </svg>
-        </div>
-        <div class="tower-foot" id="towerFoot">
-          The newest exploited or critical vulnerabilities my tool <a href="https://adhithyas-creator.github.io/UniVM/">UniVM</a> is tracking. Risk is the chance of exploitation in the next 30 days (EPSS).
-          <div class="key"><span><i style="border-color:var(--red)"></i>Critical</span><span><i style="border-color:var(--yellow)"></i>High</span><span><i style="border-color:#fff"></i>Medium</span><span style="color:var(--purple)">Purple: exploited in the wild</span></div>
-        </div>
+        <ol class="sr-only" id="ccList"></ol>
       </aside>
     </div>
   </div>
@@ -414,7 +436,26 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
     </div>
 
     <article class="proj">
-      <a class="shot visual" href="https://adhithyas-creator.github.io/UniVM/"><img src="assets/univm.png" alt="UniVM dashboard listing a demo water treatment plant's assets and the vulnerabilities that affect each one" loading="lazy"></a>
+      <aside class="tower visual" aria-labelledby="tower-title">
+        <div class="tower-head">
+          <h4 id="tower-title"><span class="live-dot" aria-hidden="true"></span>UniVM, running right now</h4>
+          <span class="lapno num" id="lapno">Positions 1–10</span>
+        </div>
+        <p class="explain">Every row is a real vulnerability that UniVM picked up from vendor and government security feeds. Newest first, like a live timing screen. Tap a row to read about it.</p>
+        <div class="cols" aria-hidden="true"><span>#</span><span></span><span>Vulnerability</span><span>Sev.</span><span>Exploit odds</span></div>
+        <ol id="rows" aria-live="off"></ol>
+        <div class="telemetry" id="telemetry" hidden>
+          <div class="lbl"><span>Telemetry: new advisories per day</span><span class="num" id="telePeak"></span></div>
+          <svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19d27a" stop-opacity=".35"/><stop offset="1" stop-color="#19d27a" stop-opacity="0"/></linearGradient></defs>
+            <path class="area" id="teleArea"/><path class="trace" id="teleTrace" pathLength="1000"/><circle class="peak" id="telePeakDot" r="3.5"/>
+          </svg>
+        </div>
+        <div class="tower-foot" id="towerFoot">
+          Exploit odds is the chance of an attack in the next 30 days (EPSS).
+          <div class="key"><span><i style="border-color:var(--red)"></i>Critical</span><span><i style="border-color:var(--yellow)"></i>High</span><span><i style="border-color:#fff"></i>Medium</span><span style="color:var(--purple)">Purple bar: already being exploited</span></div>
+        </div>
+      </aside>
       <div>
         <h3>UniVM</h3>
         <p class="sub">Unified vulnerability manager in Rust. Started 2024, rebuilt December 2026.</p>
@@ -424,7 +465,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
           <div style="--c:var(--green)"><b data-to="3000" data-pre="~">~3,000</b><span>findings, every 6h</span></div>
           <div style="--c:var(--yellow)"><b data-to="88">88</b><span>tests in CI</span></div>
         </div>
-        <p class="tech">Reads CISA KEV and ICS, CSAF feeds from Siemens, Cisco, Schneider and Fortinet, and scrapes Moxa's site. Every feed is treated as untrusted input. Alerts go out as GitHub issues, email and RSS. It also powers the live timing tower at the top of this page.</p>
+        <p class="tech">Reads CISA KEV and ICS, CSAF feeds from Siemens, Cisco, Schneider and Fortinet, and scrapes Moxa's site. Every feed is treated as untrusted input. Alerts go out as GitHub issues, email and RSS. The feed on the left is UniVM running live.</p>
         <div class="links">
           <a class="btn go-btn" href="https://adhithyas-creator.github.io/UniVM/"><span>Open the live dashboard</span></a>
           <a class="btn" href="https://github.com/AdhithyaS-creator/UniVM"><span>Read the code</span></a>
@@ -592,6 +633,75 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !intro.hidden) closeIntro(true); });
   }
 
+  /* ---------- career circuit ---------- */
+  var MILESTONES = [
+    ["Oct 2023", "Phishing attack simulator", "Led my first team build: a phishing-awareness training platform."],
+    ["Nov 2023", "Cyber Law Intern", "Built a deepfake detector to help a law office verify digital evidence."],
+    ["Dec 2023", "Won Smart India Hackathon", "Our VR counter-hijack training simulator took first place."],
+    ["Jan 2024", "Deepfake detection tool", "Grew the prototype into a tool used by Greater Chennai Police."],
+    ["May 2024", "Junior Security Consultant, IITM Pravartak", "Vulnerability assessments and security audits on real systems."],
+    ["May 2025", "Research Intern, FusionVR", "Explored AR and VR for threat simulation and security training."],
+    ["Dec 2025", "SafeData", "Cut re-identifiable records in a 48,842-row dataset from 6.1% to 0%."],
+    ["May 2026", "B.Tech in IT, Chennai Institute of Technology", "Graduated with a CGPA of 8.66."],
+    ["2026", "MS Cybersecurity, NYU Tandon", "Moved to New York for my Master's, graduating May 2028."],
+    ["Dec 2026", "UniVM, rebuilt in Rust", "7 live security feeds, about 3,000 findings, running every six hours."]
+  ];
+  var FINISH = ["Next", "Summer 2027 security internship", "This is the corner I'm heading into. Box, box: get in touch."];
+  (function () {
+    var track = document.getElementById("ccTrack"); if (!track) return;
+    var L = track.getTotalLength(), turnsG = document.getElementById("ccTurns"), car = document.getElementById("ccCar");
+    var done = document.getElementById("ccDone"), info = document.getElementById("ccInfo");
+    var tT = document.getElementById("ccT"), tWhen = document.getElementById("ccWhen"), tTitle = document.getElementById("ccTitle"), tNote = document.getElementById("ccNote");
+    var list = document.getElementById("ccList"), NS = "http://www.w3.org/2000/svg";
+    var stops = MILESTONES.map(function (_, i) { return (i + 0.75) / (MILESTONES.length + 0.6); });
+    var nodes = [];
+    function ptAt(f) { return track.getPointAtLength(((f % 1) + 1) % 1 * L); }
+    MILESTONES.forEach(function (m, i) {
+      var p = ptAt(stops[i]), g = document.createElementNS(NS, "g");
+      g.setAttribute("class", "cc-turn"); g.setAttribute("tabindex", "0"); g.setAttribute("role", "button");
+      g.setAttribute("aria-label", "Turn " + (i + 1) + ": " + m[0] + ", " + m[1]);
+      g.setAttribute("transform", "translate(" + p.x.toFixed(1) + " " + p.y.toFixed(1) + ")");
+      var c = document.createElementNS(NS, "circle"); c.setAttribute("r", "15");
+      var t = document.createElementNS(NS, "text"); t.textContent = "T" + (i + 1);
+      g.appendChild(c); g.appendChild(t); turnsG.appendChild(g); nodes.push(g);
+      var li = document.createElement("li"); li.textContent = m[0] + ": " + m[1] + ". " + m[2]; list.appendChild(li);
+      function hold() { manual = i; show(i); placeCar(stops[i]); }
+      g.addEventListener("pointerenter", hold); g.addEventListener("focus", hold);
+      g.addEventListener("click", hold);
+      g.addEventListener("pointerleave", function () { manual = -1; });
+      g.addEventListener("blur", function () { manual = -1; });
+    });
+    var fli = document.createElement("li"); fli.textContent = FINISH[1] + ". " + FINISH[2]; list.appendChild(fli);
+    function show(i) {
+      var m = i < 0 ? FINISH : MILESTONES[i];
+      info.classList.toggle("finish", i < 0);
+      tT.textContent = i < 0 ? "FIN" : "T" + (i + 1);
+      tWhen.textContent = m[0]; tTitle.textContent = m[1]; tNote.textContent = m[2];
+      nodes.forEach(function (n, k) { n.classList.toggle("active", k === i); n.classList.toggle("passed", i < 0 || k < i); });
+    }
+    function placeCar(f) {
+      var p = ptAt(f); car.setAttribute("transform", "translate(" + p.x.toFixed(1) + " " + p.y.toFixed(1) + ")");
+      done.style.strokeDasharray = (Math.max(0, Math.min(1, f)) * 1000).toFixed(1) + " 1000";
+    }
+    var manual = -1, pos = 0, next = 0, pauseUntil = 0, last = 0, SPEED = 0.075; /* laps per second while moving */
+    show(0); placeCar(0);
+    if (reduce) { placeCar(stops[0]); return; }
+    function frame(t) {
+      var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+      if (manual < 0 && t >= pauseUntil && !document.hidden) {
+        var target = next < stops.length ? stops[next] : 1;
+        pos = Math.min(target, pos + SPEED * dt);
+        placeCar(pos);
+        if (pos >= target) {
+          if (next < stops.length) { show(next); pauseUntil = t + 2600; next++; }
+          else { show(-1); pauseUntil = t + 3200; pos = 0; next = 0; }
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+
   /* ---------- live timing tower ---------- */
   var rows = document.getElementById("rows"), lapno = document.getElementById("lapno");
   var SEV = { C: ["var(--red)", "C"], H: ["var(--yellow)", "H"], M: ["#fff", "M"], L: ["#8a8aa0", "L"] };
@@ -608,8 +718,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   }
   function risk(f) {
     if (f.e != null) { var pc = f.e * 100; return pc >= 99.5 ? ">99%" : pc < 0.1 ? "<0.1%" : pc.toFixed(pc < 10 ? 1 : 0) + "%"; }
-    if (f.k != null) return Number(f.k).toFixed(1);
-    return f.x ? "KEV" : "–";
+    return f.x ? "Active" : "–";
   }
   function render() {
     var start = page * PER, slice = list.slice(start, start + PER);
@@ -629,7 +738,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
       var ty = document.createElement("span"); ty.className = "tyre"; ty.style.borderColor = sev[0]; ty.textContent = sev[1];
       ty.title = f.s ? ({ C: "Critical", H: "High", M: "Medium", L: "Low" })[f.s] : "Not yet scored";
       var v = document.createElement("span"); v.className = "val num" + (f.x ? " ex" : ""); v.textContent = risk(f);
-      v.title = f.e != null ? "EPSS: chance of exploitation in the next 30 days" : f.k != null ? "CVSS score" : "Listed in CISA's Known Exploited Vulnerabilities";
+      v.title = f.e != null ? "EPSS: chance of exploitation in the next 30 days" : f.x ? "Already being exploited: listed in CISA's Known Exploited Vulnerabilities" : "No exploit-odds score yet";
       [pos, bar, who, ty, v].forEach(function (n) { a.appendChild(n); });
       li.appendChild(a); rows.appendChild(li);
     });
