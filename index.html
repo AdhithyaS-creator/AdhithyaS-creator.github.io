@@ -7,7 +7,15 @@
 <meta name="description" content="Security engineer and NYU Tandon MS Cybersecurity student. I build tools that find the vulnerabilities that matter to the hardware you actually run.">
 <meta property="og:title" content="Adhithya Siva Shankara Bharathy, security engineer">
 <meta property="og:description" content="OT/ICS vulnerability management in Rust, privacy engineering and media forensics.">
-<meta property="og:image" content="https://adhithyas-creator.github.io/assets/univm.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://adhithyas-creator.github.io/">
+<meta property="og:image" content="https://adhithyas-creator.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Adhithya Siva Shankara Bharathy, security engineer: an F1-styled portfolio card with the Silverstone circuit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://adhithyas-creator.github.io/assets/og.jpg">
+<link rel="canonical" href="https://adhithyas-creator.github.io/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/titillium-web-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -753,11 +761,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
     if (m < 60) return m + " min ago";
     var h = Math.round(m / 60); return h < 48 ? h + " h ago" : Math.round(h / 24) + " days ago";
   }
-  var allFindings = [];
+  var allFindings = [], dailyCounts = null;
   function telemetry(fs, when) {
     var end = new Date(when); if (isNaN(end)) end = new Date();
     var DAYS = 60, counts = new Array(DAYS).fill(0), day = 864e5;
     var endDay = Math.floor(end.getTime() / day);
+    if (dailyCounts && dailyCounts.length === DAYS) { counts = dailyCounts.map(Number); fs = []; }
     fs.forEach(function (f) {
       if (!f.d) return; var t = Date.parse(f.d); if (isNaN(t)) return;
       var k = DAYS - 1 - (endDay - Math.floor(t / day)); if (k >= 0 && k < DAYS) counts[k]++;
@@ -774,8 +783,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
     var tel = document.getElementById("telemetry"); tel.hidden = false;
     setTimeout(function () { tel.classList.add("drawn"); }, reduce ? 0 : 900);
   }
-  function start(findings, total, exploited, when, live) {
-    allFindings = findings;
+  function start(findings, total, exploited, when, live, daily) {
+    allFindings = findings; dailyCounts = daily || null;
     list = findings.filter(function (f) { return f.x || f.s === "C"; }).sort(rank).slice(0, 50);
     if (!list.length) return;
     render();
@@ -795,9 +804,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   tower.addEventListener("focusin", function () { paused = true; });
   tower.addEventListener("focusout", function () { paused = false; });
 
-  fetch("/UniVM/findings.json", { cache: "no-cache" })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (d) { start(d.findings.map(slim), d.total, d.exploited, d.generated_at, true); })
+  function getJSON(u) { return fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  getJSON("/UniVM/pulse.json")
+    .then(function (d) { start(d.latest, d.total, d.exploited, d.generated_at, true, d.daily); })
+    .catch(function () { return getJSON("/UniVM/findings.json").then(function (d) { start(d.findings.map(slim), d.total, d.exploited, d.generated_at, true); }); })
     .catch(function () {
       return fetch("assets/pulse.json").then(function (r) { return r.json(); })
         .then(function (d) { start(d.findings, d.total, d.exploited, d.generated_at, false); });
