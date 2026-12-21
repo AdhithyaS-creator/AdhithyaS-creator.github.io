@@ -95,14 +95,9 @@ a { color: inherit; }
 .start:hover { background: #ff2419; }
 .start[disabled] { opacity: 0; pointer-events: none; animation: none; }
 @keyframes ready { 0% { box-shadow: 0 0 0 0 rgba(225,6,0,.55); } 70%,100% { box-shadow: 0 0 0 18px rgba(225,6,0,0); } }
-.lineup { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 44px 0 0; padding: 0; width: 100%; }
-.lineup li { text-align: left; background: rgba(255,255,255,.04); border-left: 3px solid var(--purple); padding: 10px 12px; font-size: 14px; color: var(--mute-d); line-height: 1.35; }
-.lineup li:nth-child(2) { border-color: var(--green); } .lineup li:nth-child(3) { border-color: var(--yellow); } .lineup li:nth-child(4) { border-color: var(--red); }
-.lineup b { display: block; color: #fff; font-size: 16px; }
 .intro-kerb { height: 12px; flex: none; background: repeating-linear-gradient(90deg, var(--red) 0 36px, #fff 36px 72px); }
 body.locked { overflow: hidden; }
 @media (max-width: 760px) {
-  .lineup { grid-template-columns: 1fr 1fr; }
   .lights.big { gap: 10px; } .lights.big .pod b { width: 28px; height: 28px; }
   .intro-top { padding: 20px 22px 0; }
 }
@@ -347,12 +342,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
 
     <button type="button" class="start" id="startBtn"><span>Start the race</span></button>
 
-    <ul class="lineup" aria-label="What's on this page">
-      <li><b>UniVM</b>vulnerability manager, live data</li>
-      <li><b>SafeData</b>privacy you can click through</li>
-      <li><b>3 stints</b>consulting and research</li>
-      <li><b>Live timing</b>today's most urgent CVEs</li>
-    </ul>
   </div>
   <div class="intro-kerb" aria-hidden="true"></div>
 </div>
@@ -579,20 +568,19 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   }
   function race() {
     startBtn.disabled = true; skipBtn.textContent = "Skip";
-    var STEP = 1000, words = ["One", "Two", "Three", "Four", "Five"];
-    status.textContent = "Lights coming on…";
+    var STEP = 1000;
+    status.textContent = "";
     pods.forEach(function (p, i) {
       timers.push(setTimeout(function () {
         p.classList.add("on"); rev.style.width = ((i + 1) * 20) + "%";
-        status.textContent = words[i] + (i === 4 ? ". Hold…" : "");
       }, 500 + i * STEP));
     });
     var hold = 1000 + Math.random() * 1000;
     timers.push(setTimeout(function () {
       pods.forEach(function (p) { p.classList.remove("on"); });
       rev.style.transition = "width .2s"; rev.style.width = "0";
-      status.textContent = "Lights out. Here's my profile."; status.classList.add("out");
-      timers.push(setTimeout(function () { closeIntro(false); }, 700));
+      status.textContent = "Lights out, and away we go!"; status.classList.add("out");
+      timers.push(setTimeout(function () { closeIntro(false); }, 1100));
     }, 500 + 4 * STEP + hold));
   }
   if (reduce || seen) { goGreen(); }
