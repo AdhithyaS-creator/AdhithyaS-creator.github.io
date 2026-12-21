@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adhithya Siva Shankara Bharathy, security engineer</title>
+<meta name="description" content="Security engineer and NYU Tandon MS Cybersecurity student. I build tools that find the vulnerabilities that matter to the hardware you actually run.">
+<meta property="og:title" content="Adhithya Siva Shankara Bharathy, security engineer">
+<meta property="og:description" content="OT/ICS vulnerability management in Rust, privacy engineering and media forensics.">
+<meta property="og:image" content="https://adhithyas-creator.github.io/assets/univm.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/titillium-web-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Titillium"; src: url("assets/fonts/titillium-web-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Titillium"; src: url("assets/fonts/titillium-web-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Titillium"; src: url("assets/fonts/titillium-web-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Titillium"; src: url("assets/fonts/titillium-web-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Titillium"; src: url("assets/fonts/titillium-web-latin-900-normal.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+
+:root {
+  --asphalt: #15151e;   /* broadcast navy-black */
+  --carbon: #1f1f2c;
+  --kerb: #2c2c3d;
+  --paper: #f2f2f5;
+  --ink: #15151e;
+  --mute: #5b5b70;
+  --mute-d: #a3a3b8;
+  --red: #e10600;       /* start lights, soft tyre, critical */
+  --yellow: #ffd12b;    /* medium tyre, high */
+  --purple: #a855f7;    /* fastest overall */
+  --green: #19d27a;     /* personal best */
+  --line: #dcdce4;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Titillium", system-ui, sans-serif;
+  font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 3px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* lap progress: three sectors that fill as you scroll */
+.lap { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; height: 5px; background: var(--asphalt); }
+.lap span { display: block; background: var(--kerb); overflow: hidden; }
+.lap i { display: block; height: 100%; width: 0; background: #fff; transition: background .3s; }
+.lap span.done i { background: var(--green); }
+.lap.finished span i { background: var(--purple); }
+
+/* ---------- hero ---------- */
+.hero { background: var(--asphalt); color: #fff; position: relative; overflow: hidden; }
+.hero::before { /* faint track-limit kerb stripe on the right edge */
+  content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 10px;
+  background: repeating-linear-gradient(180deg, var(--red) 0 28px, #fff 28px 56px); opacity: .85; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 30px 0 0; }
+.mark { font-weight: 900; font-size: 20px; text-decoration: none; letter-spacing: .01em; }
+.mark em { font-style: italic; font-weight: 700; color: var(--red); }
+.topbar nav { display: flex; gap: 30px; font-size: 16px; font-weight: 600; }
+.topbar nav a { text-decoration: none; color: var(--mute-d); }
+.topbar nav a:hover { color: #fff; }
+.grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; min-height: calc(100svh - 70px); padding: 40px 0 72px; }
+
+.lights { display: flex; gap: 14px; margin-bottom: 40px; }
+.pod { background: #0b0b10; border-radius: 10px; padding: 9px 8px; display: grid; gap: 8px; box-shadow: inset 0 0 0 2px #26263a; }
+.pod b { width: 26px; height: 26px; border-radius: 50%; background: #2a1414; transition: background .08s, box-shadow .08s; }
+.pod.on b { background: var(--red); box-shadow: 0 0 18px 3px rgba(225,6,0,.75); }
+
+.reveal { transition: opacity .5s ease, transform .5s ease; }
+.js .reveal { opacity: 0; transform: translateX(-24px); }
+.js .go .reveal { opacity: 1; transform: none; }
+.js .go .reveal.r2 { transition-delay: .12s; }
+.js .go .reveal.r3 { transition-delay: .24s; }
+
+h1 { margin: 0; line-height: .92; letter-spacing: -.01em; }
+h1 .given { display: block; font-weight: 400; font-size: clamp(34px, 4.6vw, 64px); color: #dcdce8; }
+h1 .surname { display: block; font-weight: 900; text-transform: uppercase; font-size: clamp(60px, 9.4vw, 140px); letter-spacing: -.02em; margin-top: 6px; }
+.role { display: flex; align-items: center; gap: 14px; margin: 26px 0 0; font-size: clamp(18px, 1.7vw, 22px); color: #e4e4ee; max-width: 620px; line-height: 1.45; }
+.role::before { content: ""; flex: 0 0 6px; align-self: stretch; background: var(--red); border-radius: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+.btn { display: inline-flex; align-items: center; padding: 12px 22px; font-weight: 700; font-size: 16px; text-decoration: none;
+  border: 2px solid #fff; color: #fff; border-radius: 4px; transform: skewX(-10deg); transition: background .15s, color .15s, border-color .15s; }
+.btn > span { transform: skewX(10deg); }
+.btn:hover { background: #fff; color: var(--asphalt); }
+.btn.go-btn { background: var(--red); border-color: var(--red); }
+.btn.go-btn:hover { background: #fff; border-color: #fff; color: var(--asphalt); }
+
+/* timing tower */
+.tower { background: rgba(10,10,16,.85); border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px #2a2a3c, 0 30px 60px rgba(0,0,0,.35); }
+.tower-head { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 16px 12px; background: var(--carbon); }
+.tower-head h2 { margin: 0; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+.live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); animation: blink 1.4s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+.tower-head .lapno { font-size: 14px; color: var(--mute-d); font-weight: 600; }
+.cols, .row { display: grid; grid-template-columns: 34px 6px 1fr 32px 62px; gap: 10px; align-items: center; padding: 0 16px; }
+.cols { font-size: 12.5px; color: var(--mute-d); padding-top: 8px; padding-bottom: 6px; font-weight: 600; }
+.cols span:last-child, .row .val { text-align: right; }
+#rows { list-style: none; margin: 0; padding: 0 0 6px; min-height: 452px; }
+.row { height: 44px; border-top: 1px solid #1e1e2b; text-decoration: none; color: #fff; transition: background .12s; }
+.row:hover { background: #1d1d2a; }
+.row .pos { background: #fff; color: var(--asphalt); font-weight: 900; text-align: center; border-radius: 3px; font-size: 15px; line-height: 24px; }
+.row .bar { height: 26px; border-radius: 2px; }
+.row .who { min-width: 0; line-height: 1.15; }
+.row .who b { display: block; font-weight: 700; font-size: 15.5px; letter-spacing: .01em; }
+.row .who small { display: block; color: var(--mute-d); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tyre { width: 26px; height: 26px; border-radius: 50%; border: 3px solid; display: grid; place-items: center; font-weight: 900; font-size: 12px; background: #0b0b10; }
+.row .val { font-weight: 700; font-size: 15px; }
+.row .val.ex { color: var(--purple); }
+#rows.swap .row { animation: in .45s ease both; }
+#rows.swap .row:nth-child(n) { animation-delay: calc(var(--i) * 35ms); }
+@keyframes in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+.tower-foot { padding: 12px 16px 14px; font-size: 13.5px; color: var(--mute-d); background: var(--carbon); line-height: 1.45; }
+.tower-foot .key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; color: #d6d6e2; }
+.tower-foot .key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 3px solid; vertical-align: -1px; margin-right: 5px; }
+
+/* ---------- sections ---------- */
+section { padding: 120px 0; position: relative; }
+.sector { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; margin-bottom: 18px; }
+.sector b { display: inline-block; padding: 2px 10px; border-radius: 3px; background: var(--ink); color: #fff; font-weight: 900; transform: skewX(-10deg); }
+.dark .sector b { background: #fff; color: var(--asphalt); }
+.head { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; margin-bottom: 64px; }
+h2.big { margin: 0; font-weight: 900; font-size: clamp(42px, 5.8vw, 82px); line-height: .95; letter-spacing: -.015em; }
+.head p { margin: 0; color: var(--mute); font-size: 20px; max-width: 520px; }
+.dark { background: var(--asphalt); color: #fff; }
+.dark .head p { color: var(--mute-d); }
+
+/* projects */
+.proj { display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: center; padding: 60px 0; border-top: 3px solid var(--ink); }
+.proj.flip { grid-template-columns: 1fr 1.2fr; }
+.proj.flip .visual { order: 2; }
+.proj h3 { margin: 0; font-size: clamp(32px, 3.6vw, 48px); font-weight: 900; line-height: 1; text-transform: uppercase; letter-spacing: -.01em; }
+.proj .sub { margin: 6px 0 18px; color: var(--mute); font-size: 16px; }
+.proj p { margin: 0 0 16px; }
+.splits { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0; margin: 26px 0; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.splits div { padding: 10px 18px 10px 14px; border-left: 2px solid var(--ink); position: relative; }
+.splits div:first-child { border-left: 0; }
+.splits div::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--c, var(--green)); }
+.splits b { display: block; font-weight: 900; font-size: 30px; line-height: 1.05; }
+.splits span { font-size: 13.5px; color: var(--mute); }
+.tech { color: var(--mute); font-size: 16px; }
+.links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.links .btn { border-color: var(--ink); color: var(--ink); }
+.links .btn:hover { background: var(--ink); color: #fff; }
+.links .btn.go-btn { color: #fff; border-color: var(--red); }
+.shot { display: block; border-radius: 8px; overflow: hidden; border: 3px solid var(--ink); background: #fff; box-shadow: 14px 14px 0 var(--red);
+  transition: transform .2s, box-shadow .2s; }
+.shot:hover { transform: translate(-4px,-4px); box-shadow: 18px 18px 0 var(--red); }
+.shot img { display: block; width: 100%; }
+
+.demo { background: var(--asphalt); color: #fff; border-radius: 10px; padding: 26px; }
+.toggle { display: inline-flex; flex-wrap: wrap; gap: 4px; background: #24243300; border: 2px solid #34344a; border-radius: 6px; padding: 3px; margin-bottom: 20px; }
+.toggle button { font: inherit; font-size: 15px; font-weight: 700; color: var(--mute-d); background: none; border: 0; border-radius: 3px; padding: 7px 14px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: #fff; color: var(--asphalt); }
+#dots { display: grid; grid-template-columns: repeat(25, 1fr); gap: 5px; }
+#dots i { aspect-ratio: 1; border-radius: 50%; background: #34344a; transition: background .45s, transform .45s, opacity .45s; }
+#dots i.u { background: var(--red); transform: scale(1.15); }
+#dots i.gone { opacity: 0; transform: scale(.2); }
+.demo .cap { margin: 18px 0 0; font-size: 15.5px; color: var(--mute-d); min-height: 72px; }
+.demo .cap b { color: #fff; }
+
+.more { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; border-top: 3px solid var(--ink); padding-top: 44px; }
+.more h3 { margin: 0 0 2px; font-size: 26px; font-weight: 900; text-transform: uppercase; }
+.more .sub { margin: 0 0 10px; color: var(--mute); font-size: 15.5px; }
+.more p { margin: 0; }
+.tag { display: inline-block; font-weight: 700; font-size: 14px; padding: 2px 10px; border-radius: 3px; background: var(--yellow); color: var(--ink); margin-bottom: 12px; transform: skewX(-10deg); }
+.tag > span { display: inline-block; transform: skewX(10deg); }
+
+/* experience: stints */
+.stints { list-style: none; margin: 0; padding: 0; }
+.stints li { display: grid; grid-template-columns: 70px 220px 1fr; gap: 28px; padding: 28px 0; border-top: 1px solid #2b2b3c; align-items: start; }
+.stints li:last-child { border-bottom: 1px solid #2b2b3c; }
+.stints .tyre { width: 46px; height: 46px; border-width: 5px; font-size: 18px; }
+.stints .dates { color: var(--mute-d); font-weight: 600; padding-top: 2px; }
+.stints h3 { margin: 0; font-size: 24px; font-weight: 700; }
+.stints .org { color: var(--yellow); font-weight: 600; margin-bottom: 6px; }
+.stints p { margin: 0; color: #d9d9e6; }
+
+/* toolkit */
+.kit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
+.kit h3 { margin: 0 0 10px; font-size: 20px; font-weight: 900; text-transform: uppercase; }
+.kit ul { list-style: none; margin: 0; padding: 0; }
+.kit li { padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; }
+.kit li.p1 b { color: var(--purple); }
+
+/* finish */
+.finish { background: var(--asphalt); color: #fff; padding: 0 0 110px; }
+.flag { height: 36px; background-image: conic-gradient(#fff 25%, #15151e 0 50%, #fff 0 75%, #15151e 0); background-size: 36px 36px; opacity: .9; }
+.finish .wrap { padding-top: 110px; }
+.finish h2.big { font-size: clamp(56px, 10vw, 150px); text-transform: uppercase; }
+.finish p { font-size: 21px; color: #d9d9e6; max-width: 620px; margin: 26px 0 34px; }
+.mail { display: inline-block; font-weight: 900; font-size: clamp(22px, 3.4vw, 44px); color: #fff; text-decoration: none; border-bottom: 5px solid var(--red); padding-bottom: 2px; word-break: break-all; }
+.mail:hover { color: var(--yellow); border-color: var(--yellow); }
+footer { background: #0d0d13; color: var(--mute-d); font-size: 14px; padding: 22px 0; }
+footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .wrap { padding: 0 22px; }
+  .topbar nav a.hide { display: none; }
+  .topbar nav { gap: 18px; }
+  .grid, .head, .proj, .proj.flip, .more, .kit { grid-template-columns: 1fr; }
+  .grid { min-height: 0; gap: 44px; padding-top: 48px; }
+  .proj.flip .visual { order: 0; }
+  section { padding: 84px 0; }
+  .stints li { grid-template-columns: 56px 1fr; gap: 6px 18px; }
+  .stints li > div:last-child { grid-column: 2; }
+  .stints .dates { grid-column: 2; }
+  .stints .tyre { grid-row: span 2; }
+  #dots { grid-template-columns: repeat(20, 1fr); }
+  .hero::before { width: 6px; }
+  .lights { gap: 9px; }
+  .pod b { width: 20px; height: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .live-dot { animation: none; }
+  #rows.swap .row { animation: none; }
+  .reveal, .shot, .btn, #dots i { transition: none; }
+}
+</style>
+<script>document.documentElement.className = "js";</script>
+</head>
+<body>
+
+<div class="lap" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span></div>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="topbar">
+      <a class="mark" href="#top">AS<em>/</em>B</a>
+      <nav aria-label="Main">
+        <a href="#work">Work</a>
+        <a class="hide" href="#experience">Experience</a>
+        <a href="assets/Adhithya_Resume.pdf">Resume</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+    <div class="grid" id="grid">
+      <div>
+        <div class="lights" id="lights" aria-hidden="true">
+          <div class="pod"><b></b><b></b></div><div class="pod"><b></b><b></b></div><div class="pod"><b></b><b></b></div><div class="pod"><b></b><b></b></div><div class="pod"><b></b><b></b></div>
+        </div>
+        <h1 class="reveal"><span class="given">Adhithya Siva Shankara</span><span class="surname">Bharathy</span></h1>
+        <p class="role reveal r2">Security engineer. I build tools that find the vulnerabilities that matter to the hardware you actually run. MS Cybersecurity at NYU Tandon.</p>
+        <div class="actions reveal r3">
+          <a class="btn go-btn" href="#work"><span>See my work</span></a>
+          <a class="btn" href="https://github.com/AdhithyaS-creator"><span>GitHub</span></a>
+          <a class="btn" href="assets/Adhithya_Resume.pdf"><span>Resume</span></a>
+        </div>
+      </div>
+
+      <aside class="tower reveal r2" aria-labelledby="tower-title">
+        <div class="tower-head">
+          <h2 id="tower-title"><span class="live-dot" aria-hidden="true"></span>Live timing</h2>
+          <span class="lapno num" id="lapno">Positions 1–10</span>
+        </div>
+        <div class="cols" aria-hidden="true"><span>Pos</span><span></span><span>Vulnerability</span><span>Sev</span><span>Risk</span></div>
+        <ol id="rows" aria-live="off"></ol>
+        <div class="tower-foot" id="towerFoot">
+          The most urgent real vulnerabilities my tool <a href="https://adhithyas-creator.github.io/UniVM/">UniVM</a> is tracking, ranked by exploitation and EPSS.
+          <div class="key"><span><i style="border-color:var(--red)"></i>Critical</span><span><i style="border-color:var(--yellow)"></i>High</span><span><i style="border-color:#fff"></i>Medium</span><span style="color:var(--purple)">Purple: exploited in the wild</span></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="work" data-sector="0">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="sector"><b>S1</b>Sector 1</div><h2 class="big">Things I've built</h2></div>
+      <p>Security tools built to run against messy, real data: scattered vendor feeds, re-identifiable records, doctored video.</p>
+    </div>
+
+    <article class="proj">
+      <a class="shot visual" href="https://adhithyas-creator.github.io/UniVM/"><img src="assets/univm.png" alt="UniVM dashboard listing a demo water treatment plant's assets and the vulnerabilities that affect each one" loading="lazy"></a>
+      <div>
+        <h3>UniVM</h3>
+        <p class="sub">Unified vulnerability manager in Rust. Started 2024, rebuilt December 2026.</p>
+        <p>A water plant runs Siemens PLCs, Cisco switches and Fortinet firewalls side by side, and every vendor publishes its security advisories differently. UniVM reads all of them every six hours, merges them into one finding per CVE and tells you which ones hit the exact devices and firmware versions on your list.</p>
+        <div class="splits num">
+          <div style="--c:var(--purple)"><b>7</b><span>advisory sources</span></div>
+          <div style="--c:var(--green)"><b>~3,000</b><span>findings, every 6h</span></div>
+          <div style="--c:var(--yellow)"><b>88</b><span>tests in CI</span></div>
+        </div>
+        <p class="tech">Reads CISA KEV and ICS, CSAF feeds from Siemens, Cisco, Schneider and Fortinet, and scrapes Moxa's site. Every feed is treated as untrusted input. Alerts go out as GitHub issues, email and RSS. It also powers the live timing tower at the top of this page.</p>
+        <div class="links">
+          <a class="btn go-btn" href="https://adhithyas-creator.github.io/UniVM/"><span>Open the live dashboard</span></a>
+          <a class="btn" href="https://github.com/AdhithyaS-creator/UniVM"><span>Read the code</span></a>
+        </div>
+      </div>
+    </article>
+
+    <article class="proj flip">
+      <div class="visual demo">
+        <div class="toggle" role="group" aria-label="Dataset view">
+          <button type="button" id="rawBtn" aria-pressed="true">Raw data</button>
+          <button type="button" id="safeBtn" aria-pressed="false">After SafeData, k = 5</button>
+        </div>
+        <div id="dots" aria-hidden="true"></div>
+        <p class="cap" id="cap" aria-live="polite"></p>
+      </div>
+      <div>
+        <h3>SafeData</h3>
+        <p class="sub">Privacy-preserving data publishing in Python. December 2025 to January 2026.</p>
+        <p>Deleting names doesn't make data anonymous. An age, a job and a country can still point to exactly one person. SafeData measures that risk for every record, then generalises the data until no one stands out.</p>
+        <div class="splits num">
+          <div style="--c:var(--purple)"><b>6.1% → 0%</b><span>re-identifiable records</span></div>
+          <div style="--c:var(--green)"><b>&lt;0.5%</b><span>rows suppressed</span></div>
+        </div>
+        <p class="tech">Tested on the 48,842-record UCI Adult dataset. Enforces k-anonymity and l-diversity with GDPR and India's DPDP Act in mind, with a Streamlit dashboard for the privacy and usefulness trade-off.</p>
+        <div class="links">
+          <a class="btn go-btn" href="https://github.com/AdhithyaS-creator/SafeData"><span>Read the code</span></a>
+        </div>
+      </div>
+    </article>
+
+    <div class="more">
+      <article>
+        <span class="tag"><span>Used by Greater Chennai Police</span></span>
+        <h3>Deepfake detector</h3>
+        <p class="sub">January to March 2024</p>
+        <p>Flags manipulated video, audio and images with a confidence score, using an MTCNN and InceptionResNet pipeline, behind a Gradio interface investigators can use without touching code.</p>
+      </article>
+      <article>
+        <span class="tag"><span>Team lead</span></span>
+        <h3>Phishing simulator</h3>
+        <p class="sub">October to December 2023</p>
+        <p>A security-awareness platform that runs realistic credential-harvesting campaigns with Flask, SMTP and the Social Engineering Toolkit, then measures who clicked.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="experience" data-sector="1">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="sector"><b>S2</b>Sector 2</div><h2 class="big">Stints so far</h2></div>
+      <p>Security consulting, research and a stint applying forensics in a law office. Most recent first.</p>
+    </div>
+    <ol class="stints">
+      <li>
+        <span class="tyre" style="border-color:var(--red)" aria-hidden="true">S</span>
+        <div class="dates num">May – Jul 2025</div>
+        <div><h3>Cybersecurity Research Intern</h3><div class="org">FusionVR, Chennai</div>
+        <p>Researched AR and VR environments for threat simulation, situational awareness and human-centred security training.</p></div>
+      </li>
+      <li>
+        <span class="tyre" style="border-color:#fff" aria-hidden="true">H</span>
+        <div class="dates num">May 2024 – Feb 2025</div>
+        <div><h3>Junior Security Consultant</h3><div class="org">IITM Pravartak, Chennai</div>
+        <p>The long stint. Ran vulnerability assessments and security audits across networks and systems, documented findings for remediation, and monitored and escalated incidents during threat-detection exercises.</p></div>
+      </li>
+      <li>
+        <span class="tyre" style="border-color:var(--red)" aria-hidden="true">S</span>
+        <div class="dates num">Nov – Dec 2023</div>
+        <div><h3>Cyber Law Intern</h3><div class="org">Law Office of Karthikeyan, Chennai</div>
+        <p>Built a proof-of-concept deepfake detector to help attorneys verify digital evidence in cybercrime cases.</p></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="skills" data-sector="2">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="sector"><b>S3</b>Sector 3</div><h2 class="big">Toolkit</h2></div>
+      <p>MS Cybersecurity at NYU Tandon, graduating May 2028. B.Tech in IT from Chennai Institute of Technology, CGPA 8.66.</p>
+    </div>
+    <div class="kit">
+      <div><h3>Security</h3><ul>
+        <li>OT and ICS security</li><li>Vulnerability assessment and auditing</li><li>Threat intelligence</li>
+        <li>Privacy engineering</li><li>Social engineering</li><li>Metasploit, Wireshark</li></ul></div>
+      <div><h3>Engineering</h3><ul>
+        <li>Rust, Python, Java, C#, Bash</li><li>Linux and Windows</li><li>TCP/IP networking</li>
+        <li>GitHub Actions CI/CD</li><li>SQLite, pandas</li><li>Deep learning for forensics</li></ul></div>
+      <div><h3>Results</h3><ul>
+        <li class="p1"><span>Smart India Hackathon 2023</span><b>P1</b></li><li><span>SRM Cyberhackathon</span><b>P4</b></li>
+        <li><span>CCNA, Cisco</span></li><li><span>Ethical Hacking, NPTEL</span></li><li><span>Introduction to Cybersecurity, Cisco</span></li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="finish" id="contact">
+  <div class="flag" aria-hidden="true"></div>
+  <div class="wrap">
+    <h2 class="big">Box, box.</h2>
+    <p>Hiring for summer 2027? I'm looking for a security internship in cybersecurity engineering or product security. Email me, or just ask about ICS security, privacy or anything on this page.</p>
+    <a class="mail" href="mailto:adhithya.bharathy@gmail.com">adhithya.bharathy@gmail.com</a>
+    <div class="actions">
+      <a class="btn go-btn" href="assets/Adhithya_Resume.pdf"><span>Download resume</span></a>
+      <a class="btn" href="https://github.com/AdhithyaS-creator"><span>GitHub</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Adhithya Siva Shankara Bharathy</span>
+    <span>Hand-written HTML. No trackers, no third-party scripts. Not affiliated with Formula 1.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var grid = document.getElementById("grid");
+
+  /* ---------- start lights ---------- */
+  var pods = Array.prototype.slice.call(document.querySelectorAll("#lights .pod"));
+  function lightsOut() { pods.forEach(function (p) { p.classList.remove("on"); }); grid.classList.add("go"); }
+  var seen = false;
+  try { seen = sessionStorage.getItem("lights") === "1"; } catch (e) {}
+  if (reduce || seen) { grid.classList.add("go"); }
+  else {
+    pods.forEach(function (p, i) { setTimeout(function () { p.classList.add("on"); }, 350 + i * 520); });
+    setTimeout(lightsOut, 350 + 4 * 520 + 900 + Math.random() * 500);
+    try { sessionStorage.setItem("lights", "1"); } catch (e) {}
+  }
+  setTimeout(function () { grid.classList.add("go"); }, 5000); /* never leave content hidden */
+
+  /* ---------- live timing tower ---------- */
+  var rows = document.getElementById("rows"), lapno = document.getElementById("lapno");
+  var SEV = { C: ["var(--red)", "C"], H: ["var(--yellow)", "H"], M: ["#fff", "M"], L: ["#8a8aa0", "L"] };
+  var list = [], page = 0, paused = false, PER = 10;
+
+  function slim(f) {
+    var s = (f.severity || "").toLowerCase();
+    return { c: f.cve, v: (f.vendors || [])[0] || "", p: (f.product || "").slice(0, 48),
+      s: s === "critical" ? "C" : s === "high" ? "H" : s === "medium" ? "M" : s === "low" ? "L" : "",
+      x: f.exploited ? 1 : 0, e: f.epss, k: f.cvss, d: f.published };
+  }
+  function rank(a, b) {
+    return (b.x - a.x) || ((b.e || 0) - (a.e || 0)) || ((b.k || 0) - (a.k || 0)) || String(b.d || "").localeCompare(String(a.d || ""));
+  }
+  function risk(f) {
+    if (f.e != null) return (f.e * 100).toFixed(1) + "%";
+    if (f.k != null) return Number(f.k).toFixed(1);
+    return f.x ? "KEV" : "–";
+  }
+  function render() {
+    var start = page * PER, slice = list.slice(start, start + PER);
+    rows.textContent = "";
+    rows.classList.remove("swap"); void rows.offsetWidth; if (!reduce) rows.classList.add("swap");
+    slice.forEach(function (f, i) {
+      var li = document.createElement("li");
+      var a = document.createElement("a"); a.className = "row"; a.style.setProperty("--i", i);
+      if (/^CVE-\d{4}-\d{4,}$/.test(f.c)) { a.href = "https://nvd.nist.gov/vuln/detail/" + f.c; a.target = "_blank"; a.rel = "noopener"; }
+      var sev = SEV[f.s] || ["#55556a", "–"];
+      var pos = document.createElement("span"); pos.className = "pos num"; pos.textContent = start + i + 1;
+      var bar = document.createElement("span"); bar.className = "bar"; bar.style.background = f.x ? "var(--purple)" : sev[0];
+      var who = document.createElement("span"); who.className = "who";
+      var b = document.createElement("b"); b.className = "num"; b.textContent = f.c;
+      var sm = document.createElement("small"); sm.textContent = [f.v, f.p].filter(Boolean).join(" · ");
+      who.appendChild(b); who.appendChild(sm);
+      var ty = document.createElement("span"); ty.className = "tyre"; ty.style.borderColor = sev[0]; ty.textContent = sev[1];
+      ty.title = f.s ? ({ C: "Critical", H: "High", M: "Medium", L: "Low" })[f.s] : "Not yet scored";
+      var v = document.createElement("span"); v.className = "val num" + (f.x ? " ex" : ""); v.textContent = risk(f);
+      v.title = f.e != null ? "EPSS: chance of exploitation in the next 30 days" : f.k != null ? "CVSS score" : "Listed in CISA's Known Exploited Vulnerabilities";
+      [pos, bar, who, ty, v].forEach(function (n) { a.appendChild(n); });
+      li.appendChild(a); rows.appendChild(li);
+    });
+    var pages = Math.ceil(list.length / PER);
+    lapno.textContent = "Positions " + (start + 1) + "–" + (start + slice.length) + "  ·  page " + (page + 1) + "/" + pages;
+  }
+  function ago(iso) {
+    var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (!isFinite(m) || m < 0) return "recently";
+    if (m < 60) return m + " min ago";
+    var h = Math.round(m / 60); return h < 48 ? h + " h ago" : Math.round(h / 24) + " days ago";
+  }
+  function start(findings, total, exploited, when, live) {
+    list = findings.slice().sort(rank).slice(0, 50);
+    if (!list.length) return;
+    render();
+    var foot = document.getElementById("towerFoot");
+    var note = document.createElement("div"); note.className = "num"; note.style.marginTop = "6px";
+    note.textContent = (live ? "Live data, updated " : "Snapshot, taken ") + ago(when) + ". Tracking " + Number(total).toLocaleString("en-US") +
+      " vulnerabilities, " + Number(exploited).toLocaleString("en-US") + " exploited in the wild.";
+    foot.insertBefore(note, foot.querySelector(".key"));
+    if (!reduce && list.length > PER) {
+      setInterval(function () { if (paused || document.hidden) return; page = (page + 1) % Math.ceil(list.length / PER); render(); }, 6500);
+    }
+  }
+  var tower = document.querySelector(".tower");
+  tower.addEventListener("pointerenter", function () { paused = true; });
+  tower.addEventListener("pointerleave", function () { paused = false; });
+  tower.addEventListener("focusin", function () { paused = true; });
+  tower.addEventListener("focusout", function () { paused = false; });
+
+  fetch("/UniVM/findings.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) { start(d.findings.map(slim), d.total, d.exploited, d.generated_at, true); })
+    .catch(function () {
+      return fetch("assets/pulse.json").then(function (r) { return r.json(); })
+        .then(function (d) { start(d.findings, d.total, d.exploited, d.generated_at, false); });
+    })
+    .catch(function () { tower.hidden = true; });
+
+  /* ---------- lap progress ---------- */
+  var secs = Array.prototype.slice.call(document.querySelectorAll("[data-sector]"));
+  var lap = document.querySelector(".lap"), segs = lap.querySelectorAll("span");
+  function progress() {
+    var vh = window.innerHeight, all = true;
+    secs.forEach(function (s, i) {
+      var r = s.getBoundingClientRect();
+      var p = Math.max(0, Math.min(1, (vh - r.top) / (r.height + vh * 0.25)));
+      segs[i].firstChild.style.width = (p * 100) + "%";
+      segs[i].classList.toggle("done", p >= 1);
+      if (p < 1) all = false;
+    });
+    lap.classList.toggle("finished", all);
+  }
+  window.addEventListener("scroll", progress, { passive: true });
+  window.addEventListener("resize", progress);
+  progress();
+
+  /* ---------- SafeData demo ---------- */
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var dotsEl = document.getElementById("dots"), cap = document.getElementById("cap");
+  var N = 500, unique = Math.round(N * 0.061), cells = [];
+  var idx = shuffle(Array.from({ length: N }, function (_, i) { return i; }));
+  for (var i = 0; i < N; i++) { var el = document.createElement("i"); dotsEl.appendChild(el); cells.push(el); }
+  var uniq = idx.slice(0, unique), gone = idx.slice(unique, unique + 2);
+  var rawBtn = document.getElementById("rawBtn"), safeBtn = document.getElementById("safeBtn");
+  function show(safe) {
+    rawBtn.setAttribute("aria-pressed", String(!safe)); safeBtn.setAttribute("aria-pressed", String(safe));
+    uniq.forEach(function (k) { cells[k].classList.toggle("u", !safe); });
+    gone.forEach(function (k) { cells[k].classList.toggle("gone", safe); });
+    cap.innerHTML = safe
+      ? "<b>0 of 500 stand out.</b> Every record now shares its quasi-identifiers with at least four others, and only about 2 rows (under 0.5%) had to be removed."
+      : "<b>About 31 of every 500 records are unique</b> on their age, education, job, country and other quasi-identifiers, so each one can be linked back to a single person.";
+  }
+  rawBtn.addEventListener("click", function () { show(false); });
+  safeBtn.addEventListener("click", function () { show(true); });
+  show(false);
+})();
+</script>
+</body>
+</html>
