@@ -33,10 +33,10 @@
 
 <nav class="weekend" aria-label="Sections">
   <ol>
-    <li><a href="#practice"><b>FP</b>Practice</a></li>
-    <li><a href="#qualifying"><b>Q</b>Qualifying</a></li>
-    <li><a href="#race"><b>R</b>Race</a></li>
-    <li><a href="#debrief"><b>D</b>Debrief</a></li>
+    <li><a href="#practice">Practice<b>Problem</b></a></li>
+    <li><a href="#qualifying">Qualifying<b>Prototype</b></a></li>
+    <li><a href="#race">Race<b>Result</b></a></li>
+    <li><a href="#debrief">Debrief<b>Lessons</b></a></li>
   </ol>
 </nav>
 
@@ -44,7 +44,7 @@
 <article class="wrap">
 
 <section id="practice">
-  <div class="sess"><b>FP</b><span>Practice: the problem</span></div>
+  <div class="sess"><b>Practice</b><span>Problem</span></div>
   <h2>Deleting names isn't anonymisation</h2>
   <p>When organisations share data for research, the usual step is to strip out names, IDs and phone numbers and call it anonymous. It often isn't. In 1997, Latanya Sweeney found the Massachusetts governor's "anonymised" hospital records by matching just his ZIP code, birth date and sex against a voter roll. Columns that look harmless on their own, called <strong>quasi-identifiers</strong>, become a fingerprint when combined.</p>
   <p>India's Digital Personal Data Protection Act, passed in 2023, made this a live question for anyone handling personal data there, and it's what pushed me towards it for my final-year project. I wanted to answer two questions for any dataset:</p>
@@ -55,7 +55,7 @@
 </section>
 
 <section id="qualifying">
-  <div class="sess"><b>Q</b><span>Qualifying: the first version</span></div>
+  <div class="sess"><b>Qualifying</b><span>Prototype</span></div>
   <h2>Measuring risk before touching anything</h2>
   <p>I tested everything on the UCI Adult dataset: 48,842 census records with age, sex, education, country, occupation, income and more. The first job was simply to measure risk. SafeData groups records that share the same quasi-identifier values into <strong>equivalence classes</strong>. A class of one means that person is unique, and unique means re-identifiable.</p>
   <p>Using a realistic release policy of four quasi-identifiers (age, sex, education and native country), the raw data had 4,923 equivalence classes, and <strong>6.08% of records were unique</strong>.</p>
@@ -69,7 +69,7 @@
 </section>
 
 <section id="race">
-  <div class="sess"><b>R</b><span>Race: how it works and what it achieved</span></div>
+  <div class="sess"><b>Race</b><span>Result</span></div>
   <h2>Generalise first, delete last</h2>
   <p>SafeData applies <strong>k-anonymity</strong>: every record must be indistinguishable from at least k − 1 others on its quasi-identifiers. It gets there in two steps, in a deliberate order:</p>
   <ol class="list">
@@ -102,7 +102,7 @@
 </section>
 
 <section id="debrief">
-  <div class="sess"><b>D</b><span>Debrief: what I'd change</span></div>
+  <div class="sess"><b>Debrief</b><span>Lessons</span></div>
   <h2>Honest scope, next steps</h2>
   <div class="debrief">
     <h3>The generalisation rules are hand-written</h3>

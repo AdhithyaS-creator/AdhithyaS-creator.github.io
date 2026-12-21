@@ -34,10 +34,10 @@
 
 <nav class="weekend" aria-label="Sections">
   <ol>
-    <li><a href="#practice"><b>FP</b>Practice</a></li>
-    <li><a href="#qualifying"><b>Q</b>Qualifying</a></li>
-    <li><a href="#race"><b>R</b>Race</a></li>
-    <li><a href="#debrief"><b>D</b>Debrief</a></li>
+    <li><a href="#practice">Practice<b>Problem</b></a></li>
+    <li><a href="#qualifying">Qualifying<b>Prototype</b></a></li>
+    <li><a href="#race">Race<b>Result</b></a></li>
+    <li><a href="#debrief">Debrief<b>Lessons</b></a></li>
   </ol>
 </nav>
 
@@ -45,7 +45,7 @@
 <article class="wrap">
 
 <section id="practice">
-  <div class="sess"><b>FP</b><span>Practice: the problem</span></div>
+  <div class="sess"><b>Practice</b><span>Problem</span></div>
   <h2>Which of these actually hits my plant?</h2>
   <p>A water treatment plant doesn't run one vendor's kit. It runs Siemens PLCs next to Schneider controllers, Moxa serial servers, Cisco switches and a Fortinet firewall at the edge. Each of those vendors publishes security advisories in its own place and, until recently, its own format. CISA republishes many of them as ICS advisories, and separately keeps a list of vulnerabilities known to be exploited in the wild.</p>
   <p>So the same CVE can show up three times, from three sources, with three different severity scores, and none of them answers the only question an operator cares about: <strong>does this affect the devices and firmware versions I actually have?</strong></p>
@@ -60,7 +60,7 @@
 </section>
 
 <section id="qualifying">
-  <div class="sess"><b>Q</b><span>Qualifying: the first version</span></div>
+  <div class="sess"><b>Qualifying</b><span>Prototype</span></div>
   <h2>Starting again from an empty repo</h2>
   <p>The first UniVM dates back to 2024. I lost that code, and with it most of the detail of how it worked. Rather than try to remember it, I rebuilt it from scratch in December 2026, one stage at a time, with each stage tested against live data before moving on.</p>
   <p>The easy start was CISA's Known Exploited Vulnerabilities list: one clean JSON file. The real work began with <strong>CSAF</strong>, the machine-readable advisory format that Siemens, Cisco, Schneider, Fortinet and CISA now publish. In theory it's a standard. In practice every publisher finds it differently and fills it differently:</p>
@@ -80,7 +80,7 @@
 </section>
 
 <section id="race">
-  <div class="sess"><b>R</b><span>Race: how it works</span></div>
+  <div class="sess"><b>Race</b><span>Result</span></div>
   <h2>Every six hours, on its own</h2>
   <div class="pipe" aria-label="Pipeline steps">
     <div><b>Fetch</b>7 sources, with retries and size limits</div>
@@ -114,7 +114,7 @@
 </section>
 
 <section id="debrief">
-  <div class="sess"><b>D</b><span>Debrief: what I'd change</span></div>
+  <div class="sess"><b>Debrief</b><span>Lessons</span></div>
   <h2>What the data taught me</h2>
   <div class="debrief">
     <h3>Alert quality is about baselines, not parsers</h3>
