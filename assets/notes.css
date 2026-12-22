@@ -4,6 +4,19 @@
 @font-face { font-family: "Titillium"; src: url("/assets/fonts/titillium-web-latin-900-normal.woff2") format("woff2"); font-weight: 900; font-display: swap; }
 :root { --asphalt: #15151e; --carbon: #1f1f2c; --paper: #f2f2f5; --ink: #15151e; --mute: #5b5b70; --mute-d: #a3a3b8;
   --red: #e10600; --yellow: #ffd12b; --purple: #a855f7; --green: #19d27a; --line: #dcdce4; }
+[data-theme="dark"] { color-scheme: dark; --paper: #1c1c28; --ink: #ececf2; --mute: #a9a9be; --line: #34344a; }
+[data-theme="dark"] .weekend { background: rgba(28,28,40,.94); }
+[data-theme="dark"] code { background: #2c2c3e; }
+[data-theme="dark"] .pipe div, [data-theme="dark"] .debrief { background: #252534; }
+[data-theme="dark"] tr.p1 td { background: #2e2445; }
+.bar-r { display: flex; align-items: center; gap: 18px; }
+/* light/dark switch */
+.theme-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 2px solid currentColor; border-radius: 50%; background: transparent; color: var(--mute-d); cursor: pointer; transition: color .15s, background .15s; }
+.theme-btn:hover { color: #fff; }
+.theme-btn svg { width: 18px; height: 18px; fill: currentColor; stroke: currentColor; stroke-width: 0; }
+.theme-btn .i-sun path { fill: none; stroke-width: 2; stroke-linecap: round; }
+.theme-btn .i-sun, [data-theme="dark"] .theme-btn .i-moon { display: none; }
+[data-theme="dark"] .theme-btn .i-sun { display: block; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Titillium", system-ui, sans-serif; font-size: 19px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
@@ -40,7 +53,7 @@ a { color: inherit; }
 /* body */
 article section { padding: 64px 0 8px; scroll-margin-top: 70px; }
 .sess { display: flex; align-items: baseline; gap: 14px; margin-bottom: 8px; }
-.sess b { font-weight: 900; font-size: 14px; background: var(--ink); color: #fff; padding: 2px 10px; border-radius: 3px; transform: skewX(-10deg); }
+.sess b { font-weight: 900; font-size: 14px; background: var(--ink); color: var(--paper); padding: 2px 10px; border-radius: 3px; transform: skewX(-10deg); }
 .sess span { color: var(--mute); font-weight: 600; font-size: 16px; }
 h2 { margin: 0 0 18px; font-weight: 900; font-size: clamp(32px, 4.4vw, 46px); line-height: 1.02; letter-spacing: -.01em; }
 h3 { margin: 34px 0 8px; font-size: 23px; font-weight: 700; }
