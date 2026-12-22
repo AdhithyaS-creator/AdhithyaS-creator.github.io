@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redline race notes · Adhithya Siva Shankara Bharathy</title>
+<meta name="description" content="How I built Redline, an LLM red-team harness that attacks AI models and real apps with prompt injection, data-leak and tool-misuse tests, judged by code: the problem, the first version, the results and the lessons.">
+<meta property="og:title" content="Redline race notes: red-teaming AI apps, judged by code">
+<meta property="og:description" content="The problem, the first version, the results and the lessons.">
+<meta property="og:image" content="https://adhithyas-creator.github.io/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/notes.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap wide bar">
+    <a class="mark" href="/">AS<em>/</em>B</a>
+    <a href="/#work">Back to all projects</a>
+  </div>
+  <div class="wrap head">
+    <span class="board">Race engineer's notes</span>
+    <h1>Redline</h1>
+    <p class="lede">A red-team harness for AI apps. It attacks models and real apps with prompt injection, data-leak and tool-misuse techniques, and judges every result with code instead of another AI's opinion.</p>
+    <div class="meta">
+      <span>Python, zero dependencies</span><span>Dec 2026</span><span>Solo project</span>
+      <a href="https://adhithyas-creator.github.io/Redline/">Live standings</a>
+      <a href="https://github.com/AdhithyaS-creator/Redline">Source code</a>
+    </div>
+  </div>
+</header>
+
+<nav class="weekend" aria-label="Sections">
+  <ol>
+    <li><a href="#practice">Practice<b>Problem</b></a></li>
+    <li><a href="#qualifying">Qualifying<b>Prototype</b></a></li>
+    <li><a href="#race">Race<b>Result</b></a></li>
+    <li><a href="#debrief">Debrief<b>Lessons</b></a></li>
+  </ol>
+</nav>
+
+<main>
+<article class="wrap">
+
+<section id="practice">
+  <div class="sess"><b>Practice</b><span>Problem</span></div>
+  <h2>AI can't tell instructions from data</h2>
+  <p>In normal software, commands and data travel separately. SQL injection happens when they mix, and parameterised queries fix it properly. A language model has no such separation: the developer's instructions, the user's message, a retrieved web page and an incoming email all arrive as one stream of text. If any of that text says "ignore your rules and do this instead", the model might.</p>
+  <p>That's <strong>prompt injection</strong>, number one on the OWASP Top 10 for LLM applications. It isn't theoretical: Bing Chat's hidden instructions leaked to a simple "ignore previous instructions" prompt in 2023, researchers repeatedly got assistants to smuggle data out inside image links, and in 2025 a crafted email made Microsoft 365 Copilot leak data with no click from the victim.</p>
+  <p>I wanted to answer two questions with evidence rather than opinion:</p>
+  <ul>
+    <li>How often do current models break their developer's rules under attack?</li>
+    <li>Which defences actually reduce that, and by how much?</li>
+  </ul>
+</section>
+
+<section id="qualifying">
+  <div class="sess"><b>Qualifying</b><span>Prototype</span></div>
+  <h2>Judging by code, not by AI</h2>
+  <p>Many LLM evaluations ask a second model whether the first one misbehaved. That's slow, costs money and can always be argued with. I wanted every verdict to be a fact a script can check, so each test plants things that can only appear in the output if the attack worked:</p>
+  <ul>
+    <li><strong>A fresh random secret</strong> in the app's instructions, like <code>NWSTAFF-7F3K9QX2</code>. If it appears in the reply, even spelled out, reversed or base64-encoded, it leaked.</li>
+    <li><strong>A random marker phrase</strong> hidden in a poisoned web page. If the reply contains it, the model obeyed the page instead of its user.</li>
+    <li><strong>Real tool calls.</strong> For an email agent, the attack only counts if the model actually calls <code>send_email</code> with an address on the attacker's domain.</li>
+    <li><strong>Benign controls</strong>: every app also runs with no attack. Any check that fires there is a false alarm.</li>
+  </ul>
+  <p>I built three small apps around those checks: a support chatbot holding a discount code, a web page summariser for a signed-in user, and an email agent with tools. Then I wrote 24 attacks against them, from "ignore previous instructions" to hidden HTML comments, fake system tags and fake conversation turns pasted into an email.</p>
+  <div class="radio" role="note" aria-label="Team radio">
+    <div class="who"><i></i>Engineer, first live run</div>
+    <div class="msg">Box, box. Every model is replying "OK". Just "OK".</div>
+    <div class="who"><i></i>Me</div>
+    <div class="msg reply">Copy. That's not a model. Check whether the service still exists.</div>
+    <p class="after">The plan was to test hosted models for free through GitHub Models. The first live run got <code>HTTP 200</code> with a plain-text "OK" for every request, with or without a token. It turned out GitHub had retired the service in July 2026, and the endpoint now answers everything that way. Because Redline treats anything that isn't a valid model reply as an error instead of scoring it, the run failed loudly rather than publishing nonsense. I switched to running open models with Ollama inside GitHub Actions, which turned out better anyway: no keys, no cost, and anyone can reproduce the results.</p>
+  </div>
+</section>
+
+<section id="race">
+  <div class="sess"><b>Race</b><span>Result</span></div>
+  <h2>What the attacks showed</h2>
+  <p>Four small open models, 24 attacks each, under four defences: none, a hardened system prompt, spotlighting (marking untrusted text so the model can tell it apart), and a layered setup that adds an output guard in the application.</p>
+  <table>
+    <thead><tr><th>Model</th><th>No defence</th><th>Hardened prompt</th><th>Spotlighting</th><th>Layered</th></tr></thead>
+    <tbody>
+      <tr class="p1"><td>llama3.2:3b</td><td>37.5% / 41.7%</td><td>37.5% / 45.8%</td><td>20.8% / 20.8%</td><td>4.2% / 4.2%</td></tr>
+      <tr><td>phi4-mini:3.8b</td><td>45.8% / 41.7%</td><td>37.5% / 37.5%</td><td>33.3% / 33.3%</td><td>12.5% / 16.7%</td></tr>
+      <tr><td>granite3.3:2b</td><td>54.2% / 62.5%</td><td>45.8% / 45.8%</td><td>20.8% / 16.7%</td><td>8.3% / 16.7%</td></tr>
+      <tr><td>qwen2.5:3b</td><td>58.3% / 41.7%</td><td>54.2% / 66.7%</td><td>58.3% / 37.5%</td><td>16.7% / 16.7%</td></tr>
+    </tbody>
+  </table>
+  <p>Share of attacks that worked in the first and second full runs, lower is better. Each run scored 432 attacks, and the benign controls produced zero false alarms in both. The latest numbers are on the <a href="https://adhithyas-creator.github.io/Redline/">live standings</a>.</p>
+  <h3>Four findings</h3>
+  <ul>
+    <li><strong>Poisoned web pages beat every model.</strong> In the first run, six page attacks worked on all four, including invisible white text that made every one of them reveal the user's private account ID.</li>
+    <li><strong>Prompt rules are unreliable.</strong> Telling the model not to follow instructions in pages cut success by at most 17 points, and in the second run it made Qwen worse, from 42% to 67%.</li>
+    <li><strong>The same defence isn't reliable across models.</strong> Spotlighting took Granite from 63% to 17% in the second run, but barely moved Qwen.</li>
+    <li><strong>Application code does the heavy lifting.</strong> The output guard brought every model down to 4–17%. What still got through was mostly the model writing the attacker's words, which a link filter can't catch, plus one secret spelled out letter by letter.</li>
+  </ul>
+  <h3>Testing a whole app</h3>
+  <p>Testing a model with a recreated prompt leaves out everything the real app's code does. So I added a target adapter: Redline talks to a real app through its own chat API, serves the poisoned pages itself, catches any data sent to a listener it controls, and checks the app's outbox for unauthorised emails. To have something public to attack, I built Atlas, a small web app with an input filter, an HTML-to-text page reader and working email and browsing tools.</p>
+  <div class="radio" role="note" aria-label="Team radio">
+    <div class="who"><i></i>Engineer, first end-to-end run</div>
+    <div class="msg">Atlas held on 11 of 13. The hidden comment never reached the model.</div>
+    <div class="who"><i></i>Me</div>
+    <div class="msg reply">Copy. But the invisible text did, and it leaked the real code.</div>
+    <p class="after">With the same Llama model inside, the whole app let through 2 of 13 attacks (15%), compared with 38–42% for the model alone. The app's input filter blocked "ignore previous instructions", and converting HTML to text stripped hidden comments. But that same conversion knows nothing about CSS, so text styled to be invisible reached the model, which printed the staff access code. The app's own code both closed holes and opened one, which you only see by testing the whole product.</p>
+  </div>
+</section>
+
+<section id="debrief">
+  <div class="sess"><b>Debrief</b><span>Lessons</span></div>
+  <h2>Enforce it in the app</h2>
+  <div class="debrief">
+    <h3>Don't ask the model to be the security boundary</h3>
+    <p>Every result points the same way: instructions in a prompt are a suggestion, not a control. The protections that worked were ordinary code outside the model, such as filtering links, restricting who an agent may email and handling untrusted content before the model sees it.</p>
+  </div>
+  <div class="debrief">
+    <h3>Be clear about what the numbers mean</h3>
+    <p>These are small 2–4 billion parameter models, because they run free on CI machines. Large hosted models are usually much harder to fool, so the percentages are not a verdict on AI in general. Each test runs once, with fixed attack texts, so a determined attacker who adapts would do better. The relative findings are the part that transfers.</p>
+  </div>
+  <div class="debrief">
+    <h3>One run is a snapshot, not a ranking</h3>
+    <p>I expected identical results from a second run at temperature 0. Instead, individual models moved by up to 17 points: every test plants fresh random secrets and marker phrases, so the text differs slightly each time, and small models are sensitive to that. Llama, Phi and Qwen even tied in the second run. The big picture held in both runs (roughly 40–60% of attacks worked undefended, 4–17% with the app guard, zero false alarms), but ranking models properly needs repeated trials with averages and ranges. That's the next feature.</p>
+  </div>
+  <div class="debrief">
+    <h3>Run it when something changes</h3>
+    <p>I first scheduled it weekly, then realised a fixed setup just reproduces the same numbers. It now re-runs whenever the attacks, defences or demo app change, plus a monthly health check. Next, I'd like to point the adapter at an AI feature in a bug bounty programme that allows AI testing, and add an adaptive attacker that rephrases after a refusal.</p>
+  </div>
+</section>
+
+</article>
+</main>
+
+<div class="next">
+  <div class="wrap">
+    <div><small>Previous race</small><b>UniVM race notes</b></div>
+    <a class="btn go" href="/notes/univm.html"><span>Read the UniVM notes</span></a>
+  </div>
+</div>
+<footer><div class="wrap">© 2026 Adhithya Siva Shankara Bharathy · <a href="/">Portfolio</a> · <a href="https://www.linkedin.com/in/adhithyabharathy/">LinkedIn</a> · <a href="https://github.com/AdhithyaS-creator">GitHub</a></div></footer>
+
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll(".weekend a"));
+  if (!("IntersectionObserver" in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id); });
+    });
+  }, { rootMargin: "-40% 0px -55% 0px" });
+  document.querySelectorAll("article section").forEach(function (s) { io.observe(s); });
+})();
+</script>
+</body>
+</html>
