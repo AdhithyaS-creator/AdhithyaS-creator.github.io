@@ -293,7 +293,7 @@ h2.big { margin: 0; font-weight: 900; font-size: clamp(42px, 5.8vw, 82px); line-
 .splits div { padding: 10px 18px 10px 14px; border-left: 2px solid var(--ink); position: relative; }
 .splits div:first-child { border-left: 0; }
 .splits div::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--c, var(--green)); }
-.sd-splits { grid-template-columns: 1fr 1fr; justify-content: stretch; }
+.sd-splits { grid-template-columns: repeat(3, 1fr); justify-content: stretch; }
 .splits div::after { transition: background .45s; }
 .splits b { display: block; font-weight: 900; font-size: 30px; line-height: 1.05; }
 .splits span { font-size: 13.5px; color: var(--mute); }
@@ -550,13 +550,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
     <article class="proj flip">
       <div>
         <h3>SafeData</h3>
-        <p class="sub">Privacy-preserving data publishing in Python. December 2025 to January 2026.</p>
-        <p>Deleting names doesn't make data anonymous. Age, sex, education and country together can still point to exactly one person. SafeData measures that risk for every record, then generalises the data until no one stands out.</p>
+        <p class="sub">Privacy-preserving data publishing in Python. December 2025, extended December 2026.</p>
+        <p>Deleting names doesn't make data anonymous. Age, sex, education and country together can still point to exactly one person. SafeData anonymises a dataset before it's published, then attacks its own output to see who can still be picked out. My first version failed that test, so I rebuilt how it works.</p>
         <div class="splits num sd-splits" id="sdSplits">
-          <div id="sdReid" style="--c:var(--red)"><b id="sdReidVal">6.1%</b><span id="sdReidLbl">records anyone could re-identify</span></div>
-          <div id="sdSupp" style="--c:#8a8aa0"><b id="sdSuppVal">0%</b><span id="sdSuppLbl">rows removed so far</span></div>
+          <div id="sdReid" style="--c:var(--red)"><b id="sdReidVal">74.0%</b><span>re-identified</span></div>
+          <div id="sdSupp" style="--c:#8a8aa0"><b id="sdSuppVal">0%</b><span>rows deleted</span></div>
+          <div id="sdAcc" style="--c:#8a8aa0"><b id="sdAccVal">87.3%</b><span>model accuracy</span></div>
         </div>
-        <p class="tech">Tested on the 48,842-record UCI Adult dataset. Enforces k-anonymity and l-diversity with GDPR and India's DPDP Act in mind, with a Streamlit dashboard for the privacy and usefulness trade-off.</p>
+        <p class="tech">Tested on the 48,842-record UCI Adult dataset with a simulated attacker. Combines k-anonymity, l-diversity and Mondrian partitioning with GDPR and India's DPDP Act in mind, with a Streamlit dashboard and 58 tests.</p>
         <div class="links">
           <a class="btn go-btn" href="/notes/safedata.html"><span>Race notes</span></a>
           <a class="btn" href="https://github.com/AdhithyaS-creator/SafeData"><span>Read the code</span></a>
@@ -565,7 +566,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
       <div class="visual demo">
         <div class="toggle" role="group" aria-label="Dataset view">
           <button type="button" id="rawBtn" aria-pressed="true">Raw data</button>
-          <button type="button" id="safeBtn" aria-pressed="false">After SafeData, k = 5</button>
+          <button type="button" id="firstBtn" aria-pressed="false">First version</button>
+          <button type="button" id="safeBtn" aria-pressed="false">Rebuilt</button>
         </div>
         <div id="dots" aria-hidden="true"></div>
         <p class="cap" id="cap" aria-live="polite"></p>
@@ -748,7 +750,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
     ["Jan 2024", "Deepfake detection tool", "Grew the prototype into a tool used by Greater Chennai Police."],
     ["May 2024", "Junior Security Consultant, IITM Pravartak", "Vulnerability assessments and security audits on real systems."],
     ["May 2025", "Research Intern, FusionVR", "Explored AR and VR for threat simulation and security training."],
-    ["Dec 2025", "SafeData", "Cut re-identifiable records in a 48,842-row dataset from 6.1% to 0%."],
+    ["Dec 2025", "SafeData", "Anonymised 48,842 census records. A year later I attacked my own work and cut re-identification from 52% to 0%."],
     ["May 2026", "B.Tech in IT, Chennai Institute of Technology", "Graduated with a CGPA of 8.66."],
     ["2026", "MS Cybersecurity, NYU Tandon", "Moved to New York for my Master's, graduating May 2028."],
     ["Dec 2026", "UniVM, rebuilt in Rust", "7 live security feeds, about 3,000 findings, running every six hours."],
@@ -1050,42 +1052,48 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   /* ---------- SafeData demo ---------- */
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var dotsEl = document.getElementById("dots"), cap = document.getElementById("cap");
-  var N = 500, unique = Math.round(N * 0.061), cells = [];
-  var idx = shuffle(Array.from({ length: N }, function (_, i) { return i; }));
+  var N = 500, cells = [];
   for (var i = 0; i < N; i++) { var el = document.createElement("i"); dotsEl.appendChild(el); cells.push(el); }
-  var uniq = idx.slice(0, unique), gone = idx.slice(unique, unique + 2);
-  var rawBtn = document.getElementById("rawBtn"), safeBtn = document.getElementById("safeBtn");
-  var sdReid = document.getElementById("sdReid"), sdSupp = document.getElementById("sdSupp");
-  var sdReidVal = document.getElementById("sdReidVal"), sdSuppVal = document.getElementById("sdSuppVal");
-  var sdReidLbl = document.getElementById("sdReidLbl"), sdSuppLbl = document.getElementById("sdSuppLbl");
-  var sdCur = { r: 6.1, s: 0 }, sdAnim = 0;
-  function sdTo(r, sTarget, safe) {
-    var r0 = sdCur.r, s0 = sdCur.s, t0 = performance.now(), dur = reduce ? 0 : 700, id = ++sdAnim;
-    sdReid.style.setProperty("--c", safe ? "var(--purple)" : "var(--red)");
-    sdSupp.style.setProperty("--c", safe ? "var(--green)" : "#8a8aa0");
-    sdReidLbl.textContent = safe ? "re-identifiable, down from 6.1%" : "records anyone could re-identify";
-    sdSuppLbl.textContent = safe ? "rows removed to get there" : "rows removed so far";
+  var idx = shuffle(Array.from({ length: N }, function (_, i) { return i; }));
+  /* Means from SafeData's results/utility.csv; the attacker knows 12 facts, k = 5 */
+  var SD = [
+    { btn: "rawBtn", reid: 74.0, gone: 0, acc: 87.3, c: "var(--red)",
+      cap: "<b>370 of every 500 people can be found</b> by someone who knows 12 ordinary facts about them, like age, job and marital status. No names needed." },
+    { btn: "firstBtn", reid: 52.2, gone: 1.4, acc: 87.2, c: "var(--red)",
+      cap: "<b>261 of 500 can still be found.</b> The first version protected four columns, and nobody was unique on those. The other eight gave people away." },
+    { btn: "safeBtn", reid: 0, gone: 0, acc: 84.5, c: "var(--purple)",
+      cap: "<b>0 of 500 stand out, and nobody is deleted.</b> All 12 columns are now ranges shared by at least five people. The price is 2.8 points of model accuracy." }
+  ];
+  var sdReid = document.getElementById("sdReid"), sdSupp = document.getElementById("sdSupp"), sdAcc = document.getElementById("sdAcc");
+  var sdVals = ["sdReidVal", "sdSuppVal", "sdAccVal"].map(function (id) { return document.getElementById(id); });
+  var sdCur = [74.0, 0, 87.3], sdAnim = 0;
+  function sdTo(target) {
+    var from = sdCur.slice(), t0 = performance.now(), dur = reduce ? 0 : 700, id = ++sdAnim;
     (function step(t) {
       if (id !== sdAnim) return;
-      var k = dur ? Math.min(1, (t - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
-      sdCur.r = r0 + (r - r0) * e; sdCur.s = s0 + (sTarget - s0) * e;
-      sdReidVal.textContent = (k >= 1 && r === 0) ? "0%" : sdCur.r.toFixed(1) + "%";
-      sdSuppVal.textContent = k >= 1 ? (sTarget ? "<0.5%" : "0%") : sdCur.s.toFixed(1) + "%";
+      var k = dur ? Math.min(1, Math.max(0, (t - t0) / dur)) : 1, e = 1 - Math.pow(1 - k, 3);
+      sdVals.forEach(function (el, i) {
+        sdCur[i] = from[i] + (target[i] - from[i]) * e;
+        el.textContent = (k >= 1 && target[i] === 0) ? "0%" : sdCur[i].toFixed(1) + "%";
+      });
       if (k < 1) requestAnimationFrame(step);
     })(t0);
   }
-  function show(safe) {
-    sdTo(safe ? 0 : 6.1, safe ? 0.5 : 0, safe);
-    rawBtn.setAttribute("aria-pressed", String(!safe)); safeBtn.setAttribute("aria-pressed", String(safe));
-    uniq.forEach(function (k) { cells[k].classList.toggle("u", !safe); });
-    gone.forEach(function (k) { cells[k].classList.toggle("gone", safe); });
-    cap.innerHTML = safe
-      ? "<b>0 of 500 stand out.</b> Every record now shares its quasi-identifiers with at least four others, and only about 2 rows (under 0.5%) had to be removed."
-      : "<b>About 31 of every 500 records are unique</b> on their age, sex, education and country, so each one can be linked back to a single person.";
+  function show(n) {
+    var s = SD[n], found = Math.round(N * s.reid / 100), gone = Math.round(N * s.gone / 100);
+    sdTo([s.reid, s.gone, s.acc]);
+    sdReid.style.setProperty("--c", s.c);
+    sdSupp.style.setProperty("--c", n === 0 ? "#8a8aa0" : s.gone ? "var(--yellow)" : "var(--green)");
+    sdAcc.style.setProperty("--c", n === 0 ? "#8a8aa0" : n === 1 ? "var(--green)" : "var(--yellow)");
+    SD.forEach(function (o, i) { document.getElementById(o.btn).setAttribute("aria-pressed", String(i === n)); });
+    idx.forEach(function (k, i) {
+      cells[k].classList.toggle("u", i < found);
+      cells[k].classList.toggle("gone", i >= N - gone);
+    });
+    cap.innerHTML = s.cap;
   }
-  rawBtn.addEventListener("click", function () { show(false); });
-  safeBtn.addEventListener("click", function () { show(true); });
-  show(false);
+  SD.forEach(function (o, i) { document.getElementById(o.btn).addEventListener("click", function () { show(i); }); });
+  show(0);
 })();
 </script>
 </body>
