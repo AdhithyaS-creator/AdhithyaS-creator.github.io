@@ -396,6 +396,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   .pod b { width: 20px; height: 20px; }
 }
 @media (max-width: 700px) { .theme-btn { position: absolute; top: 24px; bottom: auto; left: 78px; width: 34px; height: 34px; box-shadow: none; } #timer { display: none; } .seek a { font-size: 15px; } .cols, .row { grid-template-columns: 28px 5px 1fr 28px 56px; gap: 8px; padding: 0 12px; } .row .who b { font-size: 14px; } }
+@media (max-width: 360px) { .cols, .row { grid-template-columns: 24px 4px 1fr 26px 48px; gap: 6px; padding: 0 8px; } .row .who b { font-size: 13px; } .topbar nav { gap: 14px; } .topbar nav a { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .live-dot { animation: none; }
@@ -958,8 +959,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   tower.addEventListener("focusout", function () { paused = false; });
 
   function getJSON(u) { return fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  /* industrial findings come in their own list, because newer IT ones crowd them out of "latest" */
+  function merge(a, b) {
+    var seen = {};
+    return (a || []).concat(b || []).filter(function (f) { return seen[f.c] ? false : (seen[f.c] = true); });
+  }
   getJSON("/UniVM/pulse.json")
-    .then(function (d) { start(d.latest, d.total, d.exploited, d.generated_at, true, d.daily); })
+    .then(function (d) { start(merge(d.industrial, d.latest), d.total, d.exploited, d.generated_at, true, d.daily); })
     .catch(function () { return getJSON("/UniVM/findings.json").then(function (d) { start(d.findings.map(slim), d.total, d.exploited, d.generated_at, true); }); })
     .catch(function () {
       return fetch("assets/pulse.json").then(function (r) { return r.json(); })
