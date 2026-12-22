@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SafeData race notes · Adhithya Siva Shankara Bharathy</title>
-<meta name="description" content="How SafeData measures and removes re-identification risk from a dataset before it's published, using k-anonymity and l-diversity: the problem, the first version, the results and what I'd change.">
+<meta name="description" content="How I built a tool that anonymises data, attacked its output, found that it still leaked, and fixed it with Mondrian partitioning and l-diversity.">
 <meta property="og:title" content="SafeData race notes: privacy-preserving data publishing">
-<meta property="og:description" content="The problem, the first version, the results and what I'd change.">
+<meta property="og:description" content="I anonymised a dataset, attacked the result, and fixed what I found.">
 <meta property="og:image" content="https://adhithyas-creator.github.io/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
@@ -26,9 +26,9 @@
   <div class="wrap head">
     <span class="board">Race engineer's notes</span>
     <h1>SafeData</h1>
-    <p class="lede">A Python framework that measures how easily people in a dataset could be re-identified, then fixes it before the data is published, while keeping the data useful for analysis.</p>
+    <p class="lede">A Python tool that anonymises a dataset before it's published. I attacked my own output, found that it still leaked, and fixed it.</p>
     <div class="meta">
-      <span>Python, pandas, Streamlit</span><span>Dec 2025 – Jan 2026</span><span>B.Tech final-year project</span>
+      <span>Python, pandas, scikit-learn, Streamlit</span><span>Dec 2025 – Jan 2026, extended Dec 2026</span><span>Began as my B.Tech final-year project</span>
       <a href="https://github.com/AdhithyaS-creator/SafeData">Source code</a>
     </div>
   </div>
@@ -59,65 +59,82 @@
 
 <section id="qualifying">
   <div class="sess"><b>Qualifying</b><span>Prototype</span></div>
-  <h2>Measuring risk before touching anything</h2>
-  <p>I tested everything on the UCI Adult dataset: 48,842 census records with age, sex, education, country, occupation, income and more. The first job was simply to measure risk. SafeData groups records that share the same quasi-identifier values into <strong>equivalence classes</strong>. A class of one means that person is unique, and unique means re-identifiable.</p>
-  <p>Using a realistic release policy of four quasi-identifiers (age, sex, education and native country), the raw data had 4,923 equivalence classes, and <strong>6.08% of records were unique</strong>.</p>
+  <h2>The first version looked perfect</h2>
+  <p>I tested everything on the UCI Adult dataset: 48,842 real census records with age, sex, education, country, occupation, income and more. SafeData groups records that share the same quasi-identifier values into <strong>equivalence classes</strong>. A class of one means that person is unique, and unique means someone could pick them out.</p>
+  <p>I chose four quasi-identifiers: age, sex, education and native country. On those four, <strong>6.65% of records were unique</strong>. SafeData then applied <strong>k-anonymity</strong>, which makes every record look the same as at least k − 1 others:</p>
+  <ol class="list">
+    <li><strong>Generalise.</strong> An exact age becomes a ten-year band, and a country becomes US or non-US.</li>
+    <li><strong>Suppress.</strong> Records that still don't fit in a group of k are deleted.</li>
+  </ol>
+  <p>At k = 5, no record was unique any more, and only 0.98% had to be deleted. That looked like a finished project.</p>
   <div class="radio" role="note" aria-label="Team radio">
-    <div class="who"><i></i>Engineer, stress test</div>
-    <div class="msg">What if we treat every column as a quasi-identifier?</div>
+    <div class="who"><i></i>Engineer</div>
+    <div class="msg">Zero unique records. We're safe, right?</div>
     <div class="who"><i></i>Me</div>
-    <div class="msg reply">73.6% unique. To reach k = 5 we'd have to delete 79% of the data.</div>
-    <p class="after">This was the most useful result of the whole project. Treating all 13 attributes as identifying makes almost everyone unique, and protecting them destroys the dataset. Choosing quasi-identifiers turned out to be a policy decision, not something to automate away, so SafeData suggests candidates from the statistics and leaves the final choice to the user, with "policy", "full" and "custom" modes.</p>
+    <div class="msg reply">Zero on the four columns I picked. What if the attacker knows a fifth?</div>
+    <p class="after">k-anonymity guarantees that zero, so checking it proves very little. The other columns, such as occupation and marital status, were published untouched. The only honest test was to attack the data.</p>
   </div>
 </section>
 
 <section id="race">
   <div class="sess"><b>Race</b><span>Result</span></div>
-  <h2>Generalise first, delete last</h2>
-  <p>SafeData applies <strong>k-anonymity</strong>: every record must be indistinguishable from at least k − 1 others on its quasi-identifiers. It gets there in two steps, in a deliberate order:</p>
-  <ol class="list">
-    <li><strong>Generalise.</strong> Replace exact values with ranges or groups, such as an exact age becoming an age band, or a country becoming a wider group. Nobody is removed.</li>
-    <li><strong>Suppress selectively.</strong> Only the small groups that generalisation couldn't protect are removed. There's no blanket deletion.</li>
-  </ol>
+  <h2>Attacking my own output</h2>
+  <p>I simulated an attacker who holds a list of named people, like Sweeney's voter roll, and tries to match each one to a published record. The more facts the attacker knows, the worse it gets. This is the share of published people correctly re-identified:</p>
   <table>
-    <thead><tr><th>k</th><th>Records kept</th><th>Removed</th><th>Unique records</th><th>Change in education distribution</th></tr></thead>
+    <thead><tr><th>Attacker knows</th><th>Raw data</th><th>First version, k = 5</th></tr></thead>
     <tbody>
-      <tr><td>2</td><td>48,802</td><td>0.08%</td><td>0%</td><td>0.0005</td></tr>
-      <tr class="p1"><td>5</td><td>48,607</td><td>0.48%</td><td>0%</td><td>0.0029</td></tr>
-      <tr><td>10</td><td>48,177</td><td>1.36%</td><td>0%</td><td>0.0087</td></tr>
+      <tr><td>The 4 protected columns</td><td>6.9%</td><td>0%</td></tr>
+      <tr><td>+ marital status, occupation</td><td>26.2%</td><td>6.2%</td></tr>
+      <tr><td>+ race, hours per week</td><td>57.7%</td><td>31.6%</td></tr>
+      <tr class="p1"><td>All 12 columns except income</td><td>74.0%</td><td>52.2%</td></tr>
     </tbody>
   </table>
-  <p>At k = 5, the setting I'd recommend for this data, re-identification risk drops to zero while removing under half a percent of records. The last column is the total-variation distance between the original and anonymised distributions; anything under 0.01 means an analyst would see essentially the same picture.</p>
+  <p>Raising k barely helped. Protecting more columns did, but deletion made it expensive: covering eight columns at k = 5 removed 59% of all records.</p>
+  <h3>Accuracy hid who was being deleted</h3>
+  <p>I trained an income model on that eight-column release to see how useful it still was. Accuracy fell by less than a point, from 87.3% to 86.5%, which sounds like a bargain. Then I looked at who was missing.</p>
   <div class="splits">
-    <div style="--c:var(--red)"><b>6.08%</b><span>unique before</span></div>
-    <div style="--c:var(--purple)"><b>0%</b><span>unique at k = 5</span></div>
-    <div style="--c:var(--green)"><b>0.48%</b><span>records removed</span></div>
+    <div style="--c:var(--yellow)"><b>55%</b><span>of US-born people deleted</span></div>
+    <div style="--c:var(--red)"><b>95%</b><span>of people born elsewhere deleted</span></div>
+    <div style="--c:var(--red)"><b>100%</b><span>of American Indian or Eskimo records deleted</span></div>
   </div>
-  <h3>Where k-anonymity isn't enough</h3>
-  <div class="radio" role="note" aria-label="Team radio">
-    <div class="who"><i></i>Engineer</div>
-    <div class="msg">k = 5 is done. Nobody's unique. We're safe, right?</div>
-    <div class="who"><i></i>Me</div>
-    <div class="msg reply">Not yet. 309 of the 549 groups all have the same income.</div>
-    <p class="after">k-anonymity stops someone finding which row is you, but if everyone in your group earns the same, they learn your income anyway. That's an attribute-disclosure attack. SafeData adds <strong>distinct l-diversity</strong> on top: each group must contain at least L different values of the sensitive attribute. With L = 2 on income, it removes another 4,004 records, 8.7% of the original in total. That's the real cost of protecting the sensitive column, and the dashboard shows it rather than hiding it.</p>
+  <p>Deletion removes rare people first, and a model scored on everyone hardly notices.</p>
+
+  <h3>The fix: wider ranges, no deletion</h3>
+  <p>I replaced the fixed bands with <strong>Mondrian partitioning</strong>. It starts with everyone in one group and keeps splitting it in two, as long as both halves still have at least k people. Common people end up in narrow ranges and rare people in wide ones, so nobody has to be deleted.</p>
+  <p>k-anonymity has a second gap: if everyone in your group earns the same, an attacker learns your income without finding your row. <strong>l-diversity</strong> closes it by requiring at least two different incomes in every group. Both methods below include it, with all 12 columns protected at k = 5:</p>
+  <table>
+    <thead><tr><th>Method</th><th>Re-identified</th><th>Records deleted</th><th>Information lost</th><th>Accuracy</th></tr></thead>
+    <tbody>
+      <tr><td>Fixed bands + deletion</td><td>0%</td><td>87.3%</td><td>87.4%</td><td>82.1%</td></tr>
+      <tr class="p1"><td>Mondrian</td><td>0%</td><td>0%</td><td>14.0%</td><td>84.5%</td></tr>
+    </tbody>
+  </table>
+  <div class="splits">
+    <div style="--c:var(--purple)"><b>74% → 0%</b><span>re-identified by the strongest attacker</span></div>
+    <div style="--c:var(--green)"><b>0%</b><span>records deleted</span></div>
+    <div style="--c:var(--yellow)"><b>−2.8 pts</b><span>income model accuracy, from 87.3%</span></div>
   </div>
-  <p>Everything is wrapped in a Streamlit dashboard: pick the quasi-identifiers, move the k slider, toggle l-diversity, compare risk and utility before and after, and download the anonymised CSV. The same pipeline runs from the command line for benchmarking.</p>
+  <p>The dashboard runs both methods side by side, and the attacks can be reproduced with one command.</p>
 </section>
 
 <section id="debrief">
   <div class="sess"><b>Debrief</b><span>Lessons</span></div>
-  <h2>Honest scope, next steps</h2>
+  <h2>What I'd tell the next team</h2>
   <div class="debrief">
-    <h3>The generalisation rules are hand-written</h3>
-    <p>Age bins and country groups are tuned for the Adult dataset. To work on any dataset, SafeData needs a proper generalisation lattice: configurable hierarchies plus a search for the transformation that meets k at the lowest information loss. That's the first thing I'd build next.</p>
+    <h3>A guarantee only covers what you asked for</h3>
+    <p>"0% unique" was true and still misleading. Choosing which columns to protect mattered far more than choosing k.</p>
   </div>
   <div class="debrief">
-    <h3>The original design was bigger than what's built</h3>
-    <p>My project design also covered t-closeness, a differential-privacy engine with a privacy-budget accountant, and a sandbox where researchers only get protected aggregates. Those aren't implemented yet, and the README says so plainly. I'd rather have a smaller tool that's honest about what it does than a slide that promises more.</p>
+    <h3>Mondrian isn't always better</h3>
+    <p>It keeps more detail, so it does worse when too few columns are protected. With only four covered and l-diversity on, an attacker who knows eight facts re-identifies 52% of people, against 28% with deletion. It also needs l-diversity, because its small groups often share one income.</p>
   </div>
   <div class="debrief">
-    <h3>Utility deserves as much attention as privacy</h3>
-    <p>The most persuasive output wasn't "0% unique". It was "0% unique, and the data barely changed". Showing both sides is what makes a privacy tool something people would actually use.</p>
+    <h3>Checking old work pays off</h3>
+    <p>Going back over the first version turned up three bugs. Age 20 was labelled "10–19", missing countries were counted as non-US, and one published figure counted empty groups: 309 of 549 groups sharing one income should have been 95 of 368. Each fix now has a test.</p>
+  </div>
+  <div class="debrief">
+    <h3>The limits</h3>
+    <p>The records are real, but the attacker is simulated from the same dataset, with a perfectly accurate list, so real attacks would probably do worse. "Not singled out" also isn't "learns nothing": an attacker can still narrow someone down to a small group. It's one dataset, from the 1990s. Differential privacy, which offers a stronger kind of guarantee, isn't built yet.</p>
   </div>
 </section>
 
