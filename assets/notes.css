@@ -9,10 +9,12 @@
 [data-theme="dark"] code { background: #2c2c3e; }
 [data-theme="dark"] .pipe div, [data-theme="dark"] .debrief { background: #252534; }
 [data-theme="dark"] tr.p1 td { background: #2e2445; }
-.bar-r { display: flex; align-items: center; gap: 18px; }
 /* light/dark switch */
-.theme-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 2px solid currentColor; border-radius: 50%; background: transparent; color: var(--mute-d); cursor: pointer; transition: color .15s, background .15s; }
-.theme-btn:hover { color: #fff; }
+.theme-btn { position: fixed; left: 18px; bottom: 18px; z-index: 45; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid #3a3a50; border-radius: 50%; background: #0d0d13; color: #fff; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.35); transition: background .15s, transform .15s; }
+.theme-btn:hover { background: var(--red); border-color: var(--red); }
+.theme-btn:active { transform: scale(.94); }
+@media (max-width: 700px) { .theme-btn.above-timer { bottom: 84px; } }
+@media print { .theme-btn { display: none; } }
 .theme-btn svg { width: 18px; height: 18px; fill: currentColor; stroke: currentColor; stroke-width: 0; }
 .theme-btn .i-sun path { fill: none; stroke-width: 2; stroke-linecap: round; }
 .theme-btn .i-sun, [data-theme="dark"] .theme-btn .i-moon { display: none; }

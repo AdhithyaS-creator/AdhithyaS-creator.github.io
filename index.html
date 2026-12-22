@@ -50,8 +50,11 @@
 [data-theme="dark"] .proj, [data-theme="dark"] .more { border-top-color: #3a3a50; }
 [data-theme="dark"] .shot { border-color: #3a3a50; }
 /* light/dark switch */
-.theme-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 2px solid currentColor; border-radius: 50%; background: transparent; color: var(--mute-d); cursor: pointer; transition: color .15s, background .15s; }
-.theme-btn:hover { color: #fff; }
+.theme-btn { position: fixed; left: 18px; bottom: 18px; z-index: 45; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid #3a3a50; border-radius: 50%; background: #0d0d13; color: #fff; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.35); transition: background .15s, transform .15s; }
+.theme-btn:hover { background: var(--red); border-color: var(--red); }
+.theme-btn:active { transform: scale(.94); }
+@media (max-width: 700px) { .theme-btn.above-timer { bottom: 84px; } }
+@media print { .theme-btn { display: none; } }
 .theme-btn svg { width: 18px; height: 18px; fill: currentColor; stroke: currentColor; stroke-width: 0; }
 .theme-btn .i-sun path { fill: none; stroke-width: 2; stroke-linecap: round; }
 .theme-btn .i-sun, [data-theme="dark"] .theme-btn .i-moon { display: none; }
@@ -409,6 +412,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
 <script src="/assets/theme.js" defer></script>
 </head>
 <body>
+<button class="theme-btn above-timer" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
 
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introName" hidden>
   <div class="intro-top">
@@ -449,7 +453,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
         <a class="hide" href="#experience">Experience</a>
         <a href="assets/Adhithya_Resume.pdf">Resume</a>
         <a href="#contact">Contact</a>
-        <button class="theme-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
       </nav>
     </div>
     <div class="grid" id="grid">
