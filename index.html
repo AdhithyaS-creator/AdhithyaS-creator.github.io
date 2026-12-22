@@ -550,14 +550,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
     <article class="proj flip">
       <div>
         <h3>SafeData</h3>
-        <p class="sub">Privacy-preserving data publishing in Python. December 2025 to January 2026, extended December 2026.</p>
-        <p>Deleting names doesn't make data anonymous. Age, sex, education and country together can still point to exactly one person. SafeData anonymises a dataset before it's published. Then I attacked its output, found that my first version still leaked, and fixed it.</p>
+        <p class="sub">Privacy-preserving data publishing in Python. December 2025, extended December 2026.</p>
+        <p>Deleting names doesn't make data anonymous. Age, sex, education and country together can still point to exactly one person. SafeData anonymises a dataset before it's published, then attacks its own output to see who can still be picked out. My first version failed that test, so I rebuilt how it works.</p>
         <div class="splits num sd-splits" id="sdSplits">
           <div id="sdReid" style="--c:var(--red)"><b id="sdReidVal">74.0%</b><span>re-identified</span></div>
           <div id="sdSupp" style="--c:#8a8aa0"><b id="sdSuppVal">0%</b><span>rows deleted</span></div>
           <div id="sdAcc" style="--c:#8a8aa0"><b id="sdAccVal">87.3%</b><span>model accuracy</span></div>
         </div>
-        <p class="tech">Real census records, simulated attacker: 48,842 people from the UCI Adult dataset, averaged over 10 random splits. Uses k-anonymity, l-diversity and Mondrian partitioning, with a Streamlit dashboard and 58 tests.</p>
+        <p class="tech">Tested on the 48,842-record UCI Adult dataset with a simulated attacker. Combines k-anonymity, l-diversity and Mondrian partitioning with GDPR and India's DPDP Act in mind, with a Streamlit dashboard and 58 tests.</p>
         <div class="links">
           <a class="btn go-btn" href="/notes/safedata.html"><span>Race notes</span></a>
           <a class="btn" href="https://github.com/AdhithyaS-creator/SafeData"><span>Read the code</span></a>
@@ -567,7 +567,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
         <div class="toggle" role="group" aria-label="Dataset view">
           <button type="button" id="rawBtn" aria-pressed="true">Raw data</button>
           <button type="button" id="firstBtn" aria-pressed="false">First version</button>
-          <button type="button" id="safeBtn" aria-pressed="false">Now</button>
+          <button type="button" id="safeBtn" aria-pressed="false">Rebuilt</button>
         </div>
         <div id="dots" aria-hidden="true"></div>
         <p class="cap" id="cap" aria-live="polite"></p>
@@ -750,7 +750,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
     ["Jan 2024", "Deepfake detection tool", "Grew the prototype into a tool used by Greater Chennai Police."],
     ["May 2024", "Junior Security Consultant, IITM Pravartak", "Vulnerability assessments and security audits on real systems."],
     ["May 2025", "Research Intern, FusionVR", "Explored AR and VR for threat simulation and security training."],
-    ["Dec 2025", "SafeData", "Built a tool that anonymises data before it's published. A year later I attacked it, and fixed what I found."],
+    ["Dec 2025", "SafeData", "Anonymised 48,842 census records. A year later I attacked my own work and cut re-identification from 52% to 0%."],
     ["May 2026", "B.Tech in IT, Chennai Institute of Technology", "Graduated with a CGPA of 8.66."],
     ["2026", "MS Cybersecurity, NYU Tandon", "Moved to New York for my Master's, graduating May 2028."],
     ["Dec 2026", "UniVM, rebuilt in Rust", "7 live security feeds, about 3,000 findings, running every six hours."],
@@ -1058,11 +1058,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   /* Means from SafeData's results/utility.csv; the attacker knows 12 facts, k = 5 */
   var SD = [
     { btn: "rawBtn", reid: 74.0, gone: 0, acc: 87.3, c: "var(--red)",
-      cap: "<b>370 of 500 people are found.</b> The names are gone, but an attacker who knows 12 ordinary facts, such as age, job and marital status, can match each red dot to the right person." },
+      cap: "<b>370 of every 500 people can be found</b> by someone who knows 12 ordinary facts about them, like age, job and marital status. No names needed." },
     { btn: "firstBtn", reid: 52.2, gone: 1.4, acc: 87.2, c: "var(--red)",
-      cap: "<b>261 of 500 are still found.</b> My first version protected four columns. No record was unique on those four, but the other columns gave people away." },
+      cap: "<b>261 of 500 can still be found.</b> The first version protected four columns, and nobody was unique on those. The other eight gave people away." },
     { btn: "safeBtn", reid: 0, gone: 0, acc: 84.5, c: "var(--purple)",
-      cap: "<b>0 of 500 are singled out, and nobody is deleted.</b> All 12 columns are now published as ranges shared by at least five people. The cost is 2.8 points of accuracy." }
+      cap: "<b>0 of 500 stand out, and nobody is deleted.</b> All 12 columns are now ranges shared by at least five people. The price is 2.8 points of model accuracy." }
   ];
   var sdReid = document.getElementById("sdReid"), sdSupp = document.getElementById("sdSupp"), sdAcc = document.getElementById("sdAcc");
   var sdVals = ["sdReidVal", "sdSuppVal", "sdAccVal"].map(function (id) { return document.getElementById(id); });

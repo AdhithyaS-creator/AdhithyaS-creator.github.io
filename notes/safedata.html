@@ -26,9 +26,9 @@
   <div class="wrap head">
     <span class="board">Race engineer's notes</span>
     <h1>SafeData</h1>
-    <p class="lede">A Python tool that anonymises a dataset before it's published. I attacked my own output, found that it still leaked, and fixed it.</p>
+    <p class="lede">A Python tool that anonymises a dataset before it's published. Then it attacks its own output, the way a real snooper would, to find out who can still be picked out.</p>
     <div class="meta">
-      <span>Python, pandas, scikit-learn, Streamlit</span><span>Dec 2025 – Jan 2026, extended Dec 2026</span><span>Began as my B.Tech final-year project</span>
+      <span>Python, pandas, Streamlit</span><span>Dec 2025, extended Dec 2026</span><span>B.Tech final-year project</span>
       <a href="https://github.com/AdhithyaS-creator/SafeData">Source code</a>
     </div>
   </div>
@@ -59,82 +59,90 @@
 
 <section id="qualifying">
   <div class="sess"><b>Qualifying</b><span>Prototype</span></div>
-  <h2>The first version looked perfect</h2>
-  <p>I tested everything on the UCI Adult dataset: 48,842 real census records with age, sex, education, country, occupation, income and more. SafeData groups records that share the same quasi-identifier values into <strong>equivalence classes</strong>. A class of one means that person is unique, and unique means someone could pick them out.</p>
-  <p>I chose four quasi-identifiers: age, sex, education and native country. On those four, <strong>6.65% of records were unique</strong>. SafeData then applied <strong>k-anonymity</strong>, which makes every record look the same as at least k − 1 others:</p>
+  <h2>A first lap that looked perfect</h2>
+  <p>I tested everything on the UCI Adult dataset: 48,842 real census records with age, sex, education, country, occupation, income and more. SafeData groups records that share the same quasi-identifier values into <strong>equivalence classes</strong>. A class of one means that person is unique, and unique means re-identifiable.</p>
+  <p>Using a release policy of four quasi-identifiers (age, sex, education and native country), <strong>6.65% of records were unique</strong>. To fix that, SafeData applies <strong>k-anonymity</strong>: every record must be indistinguishable from at least k − 1 others. The first version got there in two steps, in a deliberate order:</p>
   <ol class="list">
-    <li><strong>Generalise.</strong> An exact age becomes a ten-year band, and a country becomes US or non-US.</li>
-    <li><strong>Suppress.</strong> Records that still don't fit in a group of k are deleted.</li>
+    <li><strong>Generalise.</strong> An exact age becomes a ten-year band, and a country becomes US or non-US. Nobody is removed.</li>
+    <li><strong>Suppress selectively.</strong> Only the small groups that generalisation couldn't protect are deleted.</li>
   </ol>
-  <p>At k = 5, no record was unique any more, and only 0.98% had to be deleted. That looked like a finished project.</p>
+  <p>At k = 5, unique records dropped to zero and under 1% of the data was removed. On paper, that's pole position.</p>
   <div class="radio" role="note" aria-label="Team radio">
-    <div class="who"><i></i>Engineer</div>
-    <div class="msg">Zero unique records. We're safe, right?</div>
+    <div class="who"><i></i>Engineer, k = 5</div>
+    <div class="msg">Nobody's unique. We're safe, right?</div>
     <div class="who"><i></i>Me</div>
-    <div class="msg reply">Zero on the four columns I picked. What if the attacker knows a fifth?</div>
-    <p class="after">k-anonymity guarantees that zero, so checking it proves very little. The other columns, such as occupation and marital status, were published untouched. The only honest test was to attack the data.</p>
+    <div class="msg reply">Negative. Nobody's unique on the four columns I picked.</div>
+    <p class="after">k-anonymity guarantees that zero by design, so checking it proves almost nothing. Occupation, marital status, race and the rest were still published exactly as they were, and a real attacker doesn't stop at the four columns in my policy. The only honest test was to attack the release.</p>
   </div>
 </section>
 
 <section id="race">
   <div class="sess"><b>Race</b><span>Result</span></div>
-  <h2>Attacking my own output</h2>
-  <p>I simulated an attacker who holds a list of named people, like Sweeney's voter roll, and tries to match each one to a published record. The more facts the attacker knows, the worse it gets. This is the share of published people correctly re-identified:</p>
+  <h2>Attacking my own data</h2>
+  <p>I simulated Sweeney's attack. The attacker holds a list of named people, like a voter roll, and tries to match each one to a single published record. Only 70% of the people on the list are in the release, so a match can also be wrong, just as in real life.</p>
   <table>
     <thead><tr><th>Attacker knows</th><th>Raw data</th><th>First version, k = 5</th></tr></thead>
     <tbody>
-      <tr><td>The 4 protected columns</td><td>6.9%</td><td>0%</td></tr>
+      <tr><td>The 4 policy columns</td><td>6.9%</td><td>0%</td></tr>
       <tr><td>+ marital status, occupation</td><td>26.2%</td><td>6.2%</td></tr>
       <tr><td>+ race, hours per week</td><td>57.7%</td><td>31.6%</td></tr>
-      <tr class="p1"><td>All 12 columns except income</td><td>74.0%</td><td>52.2%</td></tr>
+      <tr><td>Everything except income</td><td>74.0%</td><td>52.2%</td></tr>
     </tbody>
   </table>
-  <p>Raising k barely helped. Protecting more columns did, but deletion made it expensive: covering eight columns at k = 5 removed 59% of all records.</p>
-  <h3>Accuracy hid who was being deleted</h3>
-  <p>I trained an income model on that eight-column release to see how useful it still was. Accuracy fell by less than a point, from 87.3% to 86.5%, which sounds like a bargain. Then I looked at who was missing.</p>
-  <div class="splits">
-    <div style="--c:var(--yellow)"><b>55%</b><span>of US-born people deleted</span></div>
-    <div style="--c:var(--red)"><b>95%</b><span>of people born elsewhere deleted</span></div>
-    <div style="--c:var(--red)"><b>100%</b><span>of American Indian or Eskimo records deleted</span></div>
+  <p>Share of published people correctly re-identified, lower is better. Averages over 10 random splits.</p>
+  <h3>Three findings</h3>
+  <ul>
+    <li><strong>The guarantee stops at the columns you choose.</strong> Two extra facts were enough to bring people back into view.</li>
+    <li><strong>Turning up k barely helps.</strong> Against the attacker who knows eight facts, going from k = 5 to k = 20 only took it from 31.6% to 28.5%.</li>
+    <li><strong>Protecting more columns works, but deletion makes it brutal.</strong> Covering eight columns at k = 5 threw away 59% of the records.</li>
+  </ul>
+  <div class="radio" role="note" aria-label="Team radio">
+    <div class="who"><i></i>Engineer, eight columns protected</div>
+    <div class="msg">59% of the data is gone, but the income model lost less than a point.</div>
+    <div class="who"><i></i>Me</div>
+    <div class="msg reply">Box, box. Check who's missing.</div>
+    <p class="after">I'd trained a model to predict income from the release, to see how useful it still was. Accuracy went from 87.3% to 86.5%, which looks like a bargain. But deletion removes rare people first: 95% of people born outside the US were gone, against 55% of those born there, and every American Indian or Eskimo record. A model scored on everyone hardly notices. Anyone studying those communities would have nothing left to study.</p>
   </div>
-  <p>Deletion removes rare people first, and a model scored on everyone hardly notices.</p>
-
-  <h3>The fix: wider ranges, no deletion</h3>
-  <p>I replaced the fixed bands with <strong>Mondrian partitioning</strong>. It starts with everyone in one group and keeps splitting it in two, as long as both halves still have at least k people. Common people end up in narrow ranges and rare people in wide ones, so nobody has to be deleted.</p>
-  <p>k-anonymity has a second gap: if everyone in your group earns the same, an attacker learns your income without finding your row. <strong>l-diversity</strong> closes it by requiring at least two different incomes in every group. Both methods below include it, with all 12 columns protected at k = 5:</p>
+  <h3>New strategy: wider ranges, no deletion</h3>
+  <p>So I replaced the fixed bands with <strong>Mondrian partitioning</strong>. It starts with everyone in one group and keeps splitting it in two, as long as both halves still hold at least k people. Common people end up in tight ranges like <code>36-37</code>, rare people in wide ones like <code>51-74</code>, and nobody has to be deleted.</p>
+  <p>There's one more hole to close. If everyone in your group earns the same, an attacker learns your income without ever finding your row. <strong>l-diversity</strong> requires at least two different incomes in every group. Here are both methods with l-diversity on, all 12 columns protected and k = 5:</p>
   <table>
-    <thead><tr><th>Method</th><th>Re-identified</th><th>Records deleted</th><th>Information lost</th><th>Accuracy</th></tr></thead>
+    <thead><tr><th>Method</th><th>Re-identified</th><th>Deleted</th><th>Info lost</th><th>Accuracy</th></tr></thead>
     <tbody>
-      <tr><td>Fixed bands + deletion</td><td>0%</td><td>87.3%</td><td>87.4%</td><td>82.1%</td></tr>
       <tr class="p1"><td>Mondrian</td><td>0%</td><td>0%</td><td>14.0%</td><td>84.5%</td></tr>
+      <tr><td>First version</td><td>0%</td><td>87.3%</td><td>87.4%</td><td>82.1%</td></tr>
     </tbody>
   </table>
   <div class="splits">
-    <div style="--c:var(--purple)"><b>74% → 0%</b><span>re-identified by the strongest attacker</span></div>
+    <div style="--c:var(--purple)"><b>0%</b><span>re-identified, down from 74%</span></div>
     <div style="--c:var(--green)"><b>0%</b><span>records deleted</span></div>
-    <div style="--c:var(--yellow)"><b>−2.8 pts</b><span>income model accuracy, from 87.3%</span></div>
+    <div style="--c:var(--yellow)"><b>2.8 pts</b><span>of accuracy given up</span></div>
   </div>
-  <p>The dashboard runs both methods side by side, and the attacks can be reproduced with one command.</p>
+  <p>Everything is wrapped in a Streamlit dashboard: pick the quasi-identifiers, move the k slider, toggle l-diversity, compare both methods side by side, and download the anonymised CSV. The attacks run from the command line, with fixed seeds so anyone can reproduce the numbers.</p>
 </section>
 
 <section id="debrief">
   <div class="sess"><b>Debrief</b><span>Lessons</span></div>
-  <h2>What I'd tell the next team</h2>
+  <h2>Honest scope, next steps</h2>
   <div class="debrief">
-    <h3>A guarantee only covers what you asked for</h3>
-    <p>"0% unique" was true and still misleading. Choosing which columns to protect mattered far more than choosing k.</p>
+    <h3>"0% unique" was true, and still misleading</h3>
+    <p>It answered the question I'd asked, not the one an attacker would ask. Choosing which columns to protect mattered far more than choosing k, and that's a judgement about what people can find out, not something to automate away.</p>
   </div>
   <div class="debrief">
-    <h3>Mondrian isn't always better</h3>
+    <h3>Mondrian isn't faster on every track</h3>
     <p>It keeps more detail, so it does worse when too few columns are protected. With only four covered and l-diversity on, an attacker who knows eight facts re-identifies 52% of people, against 28% with deletion. It also needs l-diversity, because its small groups often share one income.</p>
   </div>
   <div class="debrief">
-    <h3>Checking old work pays off</h3>
-    <p>Going back over the first version turned up three bugs. Age 20 was labelled "10–19", missing countries were counted as non-US, and one published figure counted empty groups: 309 of 549 groups sharing one income should have been 95 of 368. Each fix now has a test.</p>
+    <h3>Going back over old laps found three bugs</h3>
+    <p>Age 20 was labelled "10-19". Missing countries were counted as non-US. And one number I'd published, 309 of 549 groups sharing a single income, had counted groups with nobody in them. The real figure is 95 of 368. Each fix now has a test that fails on the old code.</p>
   </div>
   <div class="debrief">
-    <h3>The limits</h3>
-    <p>The records are real, but the attacker is simulated from the same dataset, with a perfectly accurate list, so real attacks would probably do worse. "Not singled out" also isn't "learns nothing": an attacker can still narrow someone down to a small group. It's one dataset, from the 1990s. Differential privacy, which offers a stronger kind of guarantee, isn't built yet.</p>
+    <h3>Be clear about what the numbers mean</h3>
+    <p>The records are real, but the attacker is simulated from the same dataset and has a perfect list. Real lists have typos and old addresses, so a real attacker would probably do worse. And "not singled out" doesn't mean "learns nothing": they can still narrow someone down to a small group.</p>
+  </div>
+  <div class="debrief">
+    <h3>The original design was bigger than what's built</h3>
+    <p>My project design also covered t-closeness, a differential-privacy engine with a privacy-budget accountant, and a sandbox where researchers only get protected aggregates. Those aren't implemented yet, and the README says so plainly. I'd rather have a smaller tool that's honest about what it does than a slide that promises more.</p>
   </div>
 </section>
 
