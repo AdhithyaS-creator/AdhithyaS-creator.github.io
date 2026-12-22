@@ -203,7 +203,7 @@ h1 .surname { display: block; font-weight: 900; text-transform: uppercase; font-
 #cc { display: block; width: 100%; height: auto; padding: 6px 10px 0; }
 /* 3D version (assets/track3d.js): the canvas draws the track, the SVG keeps the markers */
 .cc-stage { position: relative; }
-.cc-stage.is3d { cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+.cc-stage.is3d { cursor: grab; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; }
 .cc-stage.dragging, .cc-stage.dragging .cc-turn { cursor: grabbing; }
 .cc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .is3d #cc { position: relative; padding: 0; }
@@ -854,7 +854,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
       done.style.strokeDasharray = (Math.max(0, Math.min(1, f)) * 1000).toFixed(1) + " 1000";
     }
     var manual = -1, pos = 0, next = 0, pauseUntil = 0, last = 0, SPEED = 0.075; /* laps per second while moving */
-    if (t3) { t3.setPins(stops, nodes); document.getElementById("ccHint").textContent = "Drag to spin, tap a turn"; }
+    if (t3) { t3.setPins(stops, nodes); document.getElementById("ccHint").textContent = "Drag to rotate"; }
     var onScreen = true;
     if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { onScreen = en[0].isIntersecting; }).observe(document.querySelector(".cc-stage"));
     show(0); placeCar(0);
