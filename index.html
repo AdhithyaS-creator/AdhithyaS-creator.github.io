@@ -271,9 +271,7 @@ h2.big { margin: 0; font-weight: 900; font-size: clamp(42px, 5.8vw, 82px); line-
 .dark .head p { color: var(--mute-d); }
 
 /* projects */
-.proj { display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: center; padding: 60px 0; border-top: 3px solid var(--ink); }
-.proj.flip { grid-template-columns: 1fr 1.2fr; }
-.proj.flip .visual { order: 2; }
+.proj { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; padding: 60px 0; border-top: 3px solid var(--ink); }
 .proj h3 { margin: 0; font-size: clamp(32px, 3.6vw, 48px); font-weight: 900; line-height: 1; text-transform: uppercase; letter-spacing: -.01em; }
 .proj .sub { margin: 6px 0 18px; color: var(--mute); font-size: 16px; }
 .proj p { margin: 0 0 16px; }
@@ -369,7 +367,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   .stats div { padding: 2px 10px 2px 9px; } .stats dt { font-size: 12px; line-height: 1.25; } .stats dd { font-size: 24px; }
   .actions { margin-top: 22px; gap: 8px; }
   .hero .btn { padding: 10px 16px; font-size: 15px; }
-  .proj.flip .visual { order: 0; }
   section { padding: 84px 0; }
   .stints li { grid-template-columns: 56px 1fr; gap: 6px 18px; }
   .stints li > div:last-child { grid-column: 2; }
@@ -489,6 +486,22 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
     </div>
 
     <article class="proj">
+      <div>
+        <h3>UniVM</h3>
+        <p class="sub">Unified vulnerability manager in Rust. Started 2024, rebuilt December 2026.</p>
+        <p>A water plant runs Siemens PLCs, Cisco switches and Fortinet firewalls side by side, and every vendor publishes its security advisories differently. UniVM reads all of them every six hours, merges them into one finding per CVE and tells you which ones hit the exact devices and firmware versions on your list.</p>
+        <div class="splits num">
+          <div style="--c:var(--purple)"><b data-to="7">7</b><span>advisory sources</span></div>
+          <div style="--c:var(--green)"><b data-to="3000" data-pre="~">~3,000</b><span>findings, every 6h</span></div>
+          <div style="--c:var(--yellow)"><b data-to="89">89</b><span>tests in CI</span></div>
+        </div>
+        <p class="tech">Reads CISA KEV and ICS, CSAF feeds from Siemens, Cisco, Schneider and Fortinet, and scrapes Moxa's site. Every feed is treated as untrusted input. Alerts go out as GitHub issues, email and RSS. The feed on the left is UniVM running live.</p>
+        <div class="links">
+          <a class="btn go-btn" href="https://adhithyas-creator.github.io/UniVM/"><span>Open the live dashboard</span></a>
+          <a class="btn" href="/notes/univm.html"><span>Race notes</span></a>
+          <a class="btn" href="https://github.com/AdhithyaS-creator/UniVM"><span>Read the code</span></a>
+        </div>
+      </div>
       <aside class="tower visual" aria-labelledby="tower-title">
         <div class="tower-head">
           <h3 id="tower-title"><span class="live-dot" aria-hidden="true"></span>UniVM, running right now</h3>
@@ -515,33 +528,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
           <div class="key"><span><i style="border-color:var(--red)"></i>Critical</span><span><i style="border-color:var(--yellow)"></i>High</span><span><i style="border-color:#fff"></i>Medium</span><span style="color:var(--purple-t)">Purple bar: already being exploited</span></div>
         </div>
       </aside>
-      <div>
-        <h3>UniVM</h3>
-        <p class="sub">Unified vulnerability manager in Rust. Started 2024, rebuilt December 2026.</p>
-        <p>A water plant runs Siemens PLCs, Cisco switches and Fortinet firewalls side by side, and every vendor publishes its security advisories differently. UniVM reads all of them every six hours, merges them into one finding per CVE and tells you which ones hit the exact devices and firmware versions on your list.</p>
-        <div class="splits num">
-          <div style="--c:var(--purple)"><b data-to="7">7</b><span>advisory sources</span></div>
-          <div style="--c:var(--green)"><b data-to="3000" data-pre="~">~3,000</b><span>findings, every 6h</span></div>
-          <div style="--c:var(--yellow)"><b data-to="89">89</b><span>tests in CI</span></div>
-        </div>
-        <p class="tech">Reads CISA KEV and ICS, CSAF feeds from Siemens, Cisco, Schneider and Fortinet, and scrapes Moxa's site. Every feed is treated as untrusted input. Alerts go out as GitHub issues, email and RSS. The feed on the left is UniVM running live.</p>
-        <div class="links">
-          <a class="btn go-btn" href="https://adhithyas-creator.github.io/UniVM/"><span>Open the live dashboard</span></a>
-          <a class="btn" href="/notes/univm.html"><span>Race notes</span></a>
-          <a class="btn" href="https://github.com/AdhithyaS-creator/UniVM"><span>Read the code</span></a>
-        </div>
-      </div>
     </article>
 
     <article class="proj flip">
-      <div class="visual demo">
-        <div class="toggle" role="group" aria-label="Dataset view">
-          <button type="button" id="rawBtn" aria-pressed="true">Raw data</button>
-          <button type="button" id="safeBtn" aria-pressed="false">After SafeData, k = 5</button>
-        </div>
-        <div id="dots" aria-hidden="true"></div>
-        <p class="cap" id="cap" aria-live="polite"></p>
-      </div>
       <div>
         <h3>SafeData</h3>
         <p class="sub">Privacy-preserving data publishing in Python. December 2025 to January 2026.</p>
@@ -556,21 +545,17 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
           <a class="btn" href="https://github.com/AdhithyaS-creator/SafeData"><span>Read the code</span></a>
         </div>
       </div>
+      <div class="visual demo">
+        <div class="toggle" role="group" aria-label="Dataset view">
+          <button type="button" id="rawBtn" aria-pressed="true">Raw data</button>
+          <button type="button" id="safeBtn" aria-pressed="false">After SafeData, k = 5</button>
+        </div>
+        <div id="dots" aria-hidden="true"></div>
+        <p class="cap" id="cap" aria-live="polite"></p>
+      </div>
     </article>
 
     <article class="proj">
-      <div class="visual rl-board" aria-labelledby="rl-title">
-        <div class="rl-head"><h3 id="rl-title">Redline standings</h3><span id="rlWhen">Latest run</span></div>
-        <p class="rl-explain">Share of attacks that worked against each AI model. Lower is better, so P1 is the hardest to fool.</p>
-        <div class="rl-cols" aria-hidden="true"><span>Pos</span><span>Model</span><span>No defence</span><span>App guard</span></div>
-        <ol id="rlRows">
-          <li class="rl-row"><span class="pos num">1</span><span>llama3.2:3b</span><span class="num">41.7%</span><span class="num g">4.2%</span></li>
-          <li class="rl-row"><span class="pos num">2</span><span>phi4-mini:3.8b</span><span class="num">41.7%</span><span class="num g">16.7%</span></li>
-          <li class="rl-row"><span class="pos num">3</span><span>qwen2.5:3b</span><span class="num">41.7%</span><span class="num g">16.7%</span></li>
-          <li class="rl-row"><span class="pos num">4</span><span>granite3.3:2b</span><span class="num">62.5%</span><span class="num g">16.7%</span></li>
-        </ol>
-        <div class="rl-e2e" id="rlE2e">End to end, a real demo app with Llama inside: <b>2 of 13</b> attacks worked, including one that leaked its secret through invisible text on a web page.</div>
-      </div>
       <div>
         <h3>Redline</h3>
         <p class="sub">LLM red-team harness in Python. December 2026.</p>
@@ -586,6 +571,18 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
           <a class="btn" href="/notes/redline.html"><span>Race notes</span></a>
           <a class="btn" href="https://github.com/AdhithyaS-creator/Redline"><span>Read the code</span></a>
         </div>
+      </div>
+      <div class="visual rl-board" aria-labelledby="rl-title">
+        <div class="rl-head"><h3 id="rl-title">Redline standings</h3><span id="rlWhen">Latest run</span></div>
+        <p class="rl-explain">Share of attacks that worked against each AI model. Lower is better, so P1 is the hardest to fool.</p>
+        <div class="rl-cols" aria-hidden="true"><span>Pos</span><span>Model</span><span>No defence</span><span>App guard</span></div>
+        <ol id="rlRows">
+          <li class="rl-row"><span class="pos num">1</span><span>llama3.2:3b</span><span class="num">41.7%</span><span class="num g">4.2%</span></li>
+          <li class="rl-row"><span class="pos num">2</span><span>phi4-mini:3.8b</span><span class="num">41.7%</span><span class="num g">16.7%</span></li>
+          <li class="rl-row"><span class="pos num">3</span><span>qwen2.5:3b</span><span class="num">41.7%</span><span class="num g">16.7%</span></li>
+          <li class="rl-row"><span class="pos num">4</span><span>granite3.3:2b</span><span class="num">62.5%</span><span class="num g">16.7%</span></li>
+        </ol>
+        <div class="rl-e2e" id="rlE2e">End to end, a real demo app with Llama inside: <b>2 of 13</b> attacks worked, including one that leaked its secret through invisible text on a web page.</div>
       </div>
     </article>
 
