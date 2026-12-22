@@ -3,7 +3,7 @@
 // The page keeps its SVG markers and text; if this file doesn't load, the flat map still works.
 (function () {
   "use strict";
-  var VW = 600, VH = 360, N = 260;           // drawing space, points around the lap
+  var VW = 600, VH = 410, N = 260;           // drawing space, points around the lap
   var HALF = 10.5, DEPTH = 15, PIN = 30;     // track half-width, slab thickness, marker height
   var PITCH = 0.86, FOCAL = 1150;            // resting tilt (radians from straight down), lens
 
@@ -25,6 +25,7 @@
       mid.push(p); left.push([p[0] + nx, p[1] + ny]); right.push([p[0] - nx, p[1] - ny]);
     }
 
+    var reach = Math.max.apply(null, mid.map(function (q) { return Math.hypot(q[0], q[1]); })), free = 0, engaged = false;
     var yaw = 0, pitch = still ? PITCH : 0, aimX = 0, aimY = 0, held = false, born = 0, swayT = 0, last = 0;
     var cosY = 1, sinY = 0, cosP = 1, sinP = 0, zoom = 1, offX = 0, offY = 0;
     /* point the camera, then zoom and centre so the whole lap always fits */
@@ -37,7 +38,10 @@
         x0 = Math.min(x0, s[0]); x1 = Math.max(x1, s[0]); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]);
       });
       zoom = Math.min((VW - 60) / (x1 - x0), (VH - 84) / (y1 - y0));
-      offX = VW / 2 - (x0 + x1) / 2 * zoom; offY = VH / 2 + 6 - (y0 + y1) / 2 * zoom;
+      /* in someone's hands: turn about a fixed centre at a size that doesn't change with the spin */
+      var z = Math.min((VW - 60) / (2 * reach), (VH - 70) / (2.16 * reach * cosP + 40));
+      zoom += (z - zoom) * free;
+      offX = VW / 2 - (x0 + x1) / 2 * zoom * (1 - free); offY = VH / 2 + 6 - (y0 + y1) / 2 * zoom * (1 - free);
     }
     /* world (x, y on the ground, z up) to [screen x, screen y, scale] */
     function proj(x, y, z) {
@@ -122,7 +126,7 @@
     }
 
     var pins = [], nodes = [], lastF = 0;
-    var drag = null, spin = 0, myYaw = 0, myTilt = 0, idle = 0, over = false, rise = 0;
+    var drag = null, spin = 0, tip = 0, myYaw = 0, myTilt = 0, idle = 0, over = false, rise = 0;
     function place() {
       nodes.forEach(function (g, j) {
         var w = flat(pins[j]), q = proj(w[0], w[1], PIN * sinP);
@@ -142,34 +146,35 @@
       host.addEventListener("pointerleave", function () { over = false; idle = 0; aimX = aimY = 0; });
     }
 
-    /* drag to spin and tilt. A small move is still a tap on a marker; on touch, vertical swipes scroll the page */
-    function swayNow() { return Math.sin(swayT * .35) * .13 * rise + aimX * .4; }
-    function tiltNow() { return (PITCH - aimY * .22) * rise; }
-    function clampTilt(v) { return Math.max(.2, Math.min(1.15, v)); }
+    /* drag any way: sideways spins, up and down tilts from overhead to track level. A small move is still a tap */
+    function swayNow() { return engaged ? 0 : Math.sin(swayT * .35) * .13 * rise + aimX * .4; }
+    function tiltNow() { return engaged ? PITCH : (PITCH - aimY * .22) * rise; }
+    function clampTilt(v) { return Math.max(0, Math.min(1.4, v)); }
     host.addEventListener("pointerdown", function (e) {
       if (!e.isPrimary || e.button) return;
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, on: false }; spin = 0;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, on: false }; spin = tip = 0;
     });
     host.addEventListener("pointermove", function (e) {
       if (!drag || e.pointerId !== drag.id) return;
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.on) {
         if (Math.hypot(dx, dy) < 6) return;
-        drag.on = true; held = false; rise = 1;
+        drag.on = engaged = true; held = false; rise = 1;
+        drag.x += dx; drag.y += dy; dx = dy = 0;             // no jump when the drag takes hold
         if (svg.contains(document.activeElement)) document.activeElement.blur();
         host.setPointerCapture(e.pointerId); host.classList.add("dragging");
       }
-      var turn = -dx * Math.PI / host.clientWidth, dt = Math.max(1, e.timeStamp - drag.t) / 1000;
-      yaw += turn; pitch = clampTilt(pitch - dy * .005);
-      spin = spin * .6 + (turn / dt) * .4;
+      var rate = Math.PI / host.clientWidth, turn = -dx * rate, lean = -dy * rate, dt = Math.max(1, e.timeStamp - drag.t) / 1000;
+      yaw += turn; pitch = clampTilt(pitch + lean);
+      spin = spin * .6 + (turn / dt) * .4; tip = tip * .6 + (lean / dt) * .4;
       drag.x = e.clientX; drag.y = e.clientY; drag.t = e.timeStamp;
-      if (still) paint();
+      if (still) { free = 1; paint(); }
     });
     function drop(e) {
       if (!drag || e.pointerId !== drag.id) return;
       if (drag.on) {
-        if (e.timeStamp - drag.t > 90) spin = 0;              // paused before letting go: no fling
-        spin = Math.max(-6, Math.min(6, spin)); idle = 0;
+        if (e.timeStamp - drag.t > 90) spin = tip = 0;              // paused before letting go: no fling
+        spin = Math.max(-6, Math.min(6, spin)); tip = Math.max(-4, Math.min(4, tip)); idle = 0;
         myYaw = yaw - swayNow(); myTilt = pitch - tiltNow();   // carry on from exactly here
         host.classList.remove("dragging");
       }
@@ -179,7 +184,7 @@
     host.addEventListener("keydown", function (e) {
       var d = e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0; if (!d) return;
       e.preventDefault(); idle = 0;
-      if (still) { yaw += d * .2; paint(); } else { held = false; myYaw += d * .3; }
+      if (still) { yaw += d * .2; paint(); } else { held = false; engaged = true; myYaw += d * .3; }
     });
     resize();
     window.addEventListener("resize", function () { resize(); paint(); });
@@ -191,12 +196,15 @@
       frame: function (t) {
         var dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
         if (!born) born = t;
+        free += ((engaged ? 1 : 0) - free) * (1 - Math.exp(-dt * 5));
         if (!held && !(drag && drag.on)) {   // stay put while a marker is being read
           swayT += dt;
           var up = Math.max(0, Math.min(1, (t - born - 500) / 1500)); rise = Math.max(rise, 1 - Math.pow(1 - up, 3));
           var ease = 1 - Math.exp(-dt * 4);
           myYaw += spin * dt; yaw += spin * dt; spin *= Math.exp(-dt * 2.2);
-          if (!over && (idle += dt) > 5) {   // left alone: drift back the short way round
+          if (tip) { var to = clampTilt(pitch + tip * dt); myTilt += to - pitch; pitch = to; tip *= Math.exp(-dt * 3.5); }
+          if (!over && (idle += dt) > 12) {   // left alone: drift back the short way round
+            engaged = false;
             var full = Math.PI * 2, laps = Math.round(myYaw / full) * full; myYaw -= laps; yaw -= laps;
             var back = Math.exp(-dt * 1.1); myYaw *= back; myTilt *= back;
           }
