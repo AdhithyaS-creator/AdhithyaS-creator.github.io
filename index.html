@@ -53,7 +53,6 @@
 .theme-btn { position: fixed; left: 18px; bottom: 18px; z-index: 45; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid #3a3a50; border-radius: 50%; background: #0d0d13; color: #fff; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.35); transition: background .15s, transform .15s; }
 .theme-btn:hover { background: var(--red); border-color: var(--red); }
 .theme-btn:active { transform: scale(.94); }
-@media (max-width: 700px) { .theme-btn.above-timer { bottom: 84px; } }
 @media print { .theme-btn { display: none; } }
 .theme-btn svg { width: 18px; height: 18px; fill: currentColor; stroke: currentColor; stroke-width: 0; }
 .theme-btn .i-sun path { fill: none; stroke-width: 2; stroke-linecap: round; }
@@ -116,12 +115,9 @@ a { color: inherit; }
 .rev i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green), var(--yellow) 60%, var(--red)); transition: width .9s linear; }
 .status { margin: 16px 0 26px; min-height: 28px; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .status.out { color: var(--green); }
-.start { font: inherit; font-size: 19px; font-weight: 900; color: #fff; background: var(--red); border: 0; padding: 16px 38px; border-radius: 4px; cursor: pointer;
-  transform: skewX(-10deg); box-shadow: 0 0 0 0 rgba(225,6,0,.6); animation: ready 1.8s ease-out infinite; transition: background .15s, opacity .3s; }
-.start > span { display: inline-block; transform: skewX(10deg); }
-.start:hover { background: #ff2419; }
-.start[disabled] { opacity: 0; pointer-events: none; animation: none; }
-@keyframes ready { 0% { box-shadow: 0 0 0 0 rgba(225,6,0,.55); } 70%,100% { box-shadow: 0 0 0 18px rgba(225,6,0,0); } }
+.race-link { display: inline-block; margin-top: 22px; padding: 6px 0; font: inherit; font-size: 15px; font-weight: 600; color: var(--mute-d); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.race-link:hover { color: #fff; }
+.race-link[hidden] { display: none; }
 .intro-kerb { height: 12px; flex: none; background: repeating-linear-gradient(90deg, var(--red) 0 36px, #fff 36px 72px); }
 body.locked { overflow: hidden; }
 @media (max-width: 760px) {
@@ -184,6 +180,10 @@ h1 .given { display: block; font-weight: 400; font-size: clamp(24px, 3.2vw, 44px
 h1 .surname { display: block; font-weight: 900; text-transform: uppercase; font-size: clamp(60px, 9.4vw, 140px); letter-spacing: -.02em; }
 .role { display: flex; align-items: center; gap: 14px; margin: 26px 0 0; font-size: clamp(18px, 1.7vw, 22px); color: #e4e4ee; max-width: 620px; line-height: 1.45; }
 .role::before { content: ""; flex: 0 0 6px; align-self: stretch; background: var(--red); border-radius: 2px; }
+.seek { margin: 24px 0 0; }
+.seek a { display: inline-block; padding: 5px 14px; background: var(--yellow); color: #15151e; font-size: 17px; font-weight: 700; line-height: 1.4; text-decoration: none; border-radius: 3px; transform: skewX(-10deg); transition: background .15s; }
+.seek a > span { display: inline-block; transform: skewX(10deg); }
+.seek a:hover { background: #fff; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
 .btn { display: inline-flex; align-items: center; padding: 12px 22px; font-weight: 700; font-size: 16px; text-decoration: none;
   border: 2px solid #fff; color: #fff; border-radius: 4px; transform: skewX(-10deg); transition: background .15s, color .15s, border-color .15s; }
@@ -343,6 +343,7 @@ h2.big { margin: 0; font-weight: 900; font-size: clamp(42px, 5.8vw, 82px); line-
 .rl-e2e b { color: #fff; }
 
 /* experience: stints */
+#experience { overflow-x: clip; } /* roles slide in from the right */
 .stints { list-style: none; margin: 0; padding: 0; }
 .stints li { display: grid; grid-template-columns: 70px 220px 1fr; gap: 28px; padding: 28px 0; border-top: 1px solid #2b2b3c; align-items: start; }
 .stints li:last-child { border-bottom: 1px solid #2b2b3c; }
@@ -387,12 +388,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   .stints .dates { grid-column: 2; }
   .stints .tyre { grid-row: span 2; }
   #dots { grid-template-columns: repeat(20, 1fr); }
+  .row .who b { white-space: nowrap; }
   .timer { right: 10px; bottom: 10px; font-size: 12px; }
   .timer .t { min-width: 78px; padding: 4px 8px; } .timer .s { min-width: 54px; padding: 4px 6px; }
   .hero::before { width: 6px; }
   .lights { gap: 9px; }
   .pod b { width: 20px; height: 20px; }
 }
+@media (max-width: 700px) { .theme-btn { position: absolute; top: 24px; bottom: auto; left: 78px; width: 34px; height: 34px; box-shadow: none; } #timer { display: none; } .seek a { font-size: 15px; } .cols, .row { grid-template-columns: 28px 5px 1fr 28px 56px; gap: 8px; padding: 0 12px; } .row .who b { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .live-dot { animation: none; }
@@ -412,25 +415,23 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
 <script src="/assets/theme.js" defer></script>
 </head>
 <body>
-<button class="theme-btn above-timer" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
+<button class="theme-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
 
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introName" hidden>
   <div class="intro-top">
     <span class="mark">AS<em>/</em>B</span>
-    <button type="button" class="skip" id="skipIntro">Skip intro</button>
+    <button type="button" class="skip" id="skipIntro">Skip</button>
   </div>
   <div class="intro-body">
     <p class="slot"><span class="p1">P1</span>On the grid: my security portfolio</p>
-    <h1 class="intro-name" id="introName"><span class="surname">Adhithya</span><span class="given">Siva Shankara Bharathy</span></h1>
+    <div class="intro-name" id="introName"><span class="surname">Adhithya</span><span class="given">Siva Shankara Bharathy</span></div>
     <p class="intro-role">Security engineer, MS Cybersecurity at NYU Tandon</p>
 
     <div class="lights big" id="lights" aria-hidden="true">
       <div class="pod"><b></b><b></b></div><div class="pod"><b></b><b></b></div><div class="pod"><b></b><b></b></div><div class="pod"><b></b><b></b></div><div class="pod"><b></b><b></b></div>
     </div>
     <div class="rev" aria-hidden="true"><i id="revBar"></i></div>
-    <p class="status" id="introStatus" aria-live="polite">Press start and the lights will count you in.</p>
-
-    <button type="button" class="start" id="startBtn"><span>Start the race</span></button>
+    <p class="status" id="introStatus" aria-live="polite"></p>
 
   </div>
   <div class="intro-kerb" aria-hidden="true"></div>
@@ -459,6 +460,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
       <div>
         <h1 class="reveal"><span class="surname">Adhithya</span><span class="given">Siva Shankara Bharathy</span></h1>
         <p class="role reveal r2">Security engineer. I build tools that find the vulnerabilities that matter to the hardware you actually run. MS Cybersecurity at NYU Tandon.</p>
+        <p class="seek reveal r2"><a href="#contact"><span>Seeking a Summer 2027 security internship</span></a></p>
         <dl class="stats reveal r3">
           <div><dt>Projects</dt><dd>5</dd></div>
           <div><dt>Roles</dt><dd>3</dd></div>
@@ -471,6 +473,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
           <a class="btn" href="https://www.linkedin.com/in/adhithyabharathy/"><span>LinkedIn</span></a>
           <a class="btn" href="assets/Adhithya_Resume.pdf"><span>Resume</span></a>
         </div>
+        <button type="button" class="race-link reveal r3" id="startBtn" hidden>Start the race</button>
       </div>
 
       <aside class="career reveal r2" aria-labelledby="cc-title">
@@ -512,7 +515,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
           <div style="--c:var(--green)"><b data-to="3000" data-pre="~">~3,000</b><span>findings, every 6h</span></div>
           <div style="--c:var(--yellow)"><b data-to="89">89</b><span>tests in CI</span></div>
         </div>
-        <p class="tech">Reads CISA KEV and ICS, CSAF feeds from Siemens, Cisco, Schneider and Fortinet, and scrapes Moxa's site. Every feed is treated as untrusted input. Alerts go out as GitHub issues, email and RSS. The feed on the left is UniVM running live.</p>
+        <p class="tech">Reads CISA KEV and ICS, CSAF feeds from Siemens, Cisco, Schneider and Fortinet, and scrapes Moxa's site. Every feed is treated as untrusted input. Alerts go out as GitHub issues, email and RSS. The timing board here is UniVM running live.</p>
         <div class="links">
           <a class="btn go-btn" href="https://adhithyas-creator.github.io/UniVM/"><span>Open the live dashboard</span></a>
           <a class="btn" href="/notes/univm.html"><span>Race notes</span></a>
@@ -524,7 +527,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
           <h3 id="tower-title"><span class="live-dot" aria-hidden="true"></span>UniVM, running right now</h3>
           <span class="lapno num" id="lapno">Positions 1–10</span>
         </div>
-        <p class="explain">Every row is a real vulnerability that UniVM picked up from vendor and government security feeds. Newest first, like a live timing screen. Tap a row to read about it.</p>
+        <p class="explain">Every row is a real vulnerability that UniVM picked up from vendor and government security feeds. Scored Siemens, Schneider and Moxa findings lead when there are any, then other scored ones, newest first. Tap a row to read about it.</p>
         <div class="cols" aria-hidden="true"><span>#</span><span></span><span>Vulnerability</span><span>Sev.</span><span>Exploit odds</span></div>
         <ol id="rows" aria-live="off"></ol>
         <div class="pager" id="pager" hidden>
@@ -690,7 +693,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
 <footer>
   <div class="wrap">
     <span>© 2026 Adhithya Siva Shankara Bharathy</span>
-    <span>Hand-written HTML. No trackers, no third-party scripts. Not affiliated with Formula 1.</span>
+    <span>Static HTML, no build step. No trackers, no third-party scripts. Not affiliated with Formula 1.</span>
   </div>
 </footer>
 
@@ -701,45 +704,50 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
   var grid = document.getElementById("grid");
 
   /* ---------- starting-grid intro ---------- */
+  /* optional: the page loads straight away, and a button in the hero plays the lights */
   var intro = document.getElementById("intro"), startBtn = document.getElementById("startBtn"), skipBtn = document.getElementById("skipIntro");
   var status = document.getElementById("introStatus"), rev = document.getElementById("revBar");
   var pods = Array.prototype.slice.call(document.querySelectorAll("#lights .pod"));
-  var seen = false, timers = [];
-  try { seen = sessionStorage.getItem("intro") === "1"; } catch (e) {}
-  function goGreen() { grid.classList.add("go"); }
+  var timers = [];
   function closeIntro(instant) {
-    timers.forEach(clearTimeout);
-    try { sessionStorage.setItem("intro", "1"); } catch (e) {}
+    timers.forEach(clearTimeout); timers = [];
     document.body.classList.remove("locked");
-    if (instant) { intro.hidden = true; goGreen(); return; }
+    startBtn.focus({ preventScroll: true });
+    if (instant) { intro.hidden = true; return; }
     intro.classList.add("away");
-    setTimeout(goGreen, 250);
-    setTimeout(function () { intro.hidden = true; }, 800);
+    timers.push(setTimeout(function () { intro.hidden = true; }, 800));
   }
   function race() {
-    startBtn.disabled = true; skipBtn.textContent = "Skip";
-    var STEP = 1000;
-    status.textContent = "";
+    var STEP = 600;
+    timers.forEach(clearTimeout); timers = [];
+    pods.forEach(function (p) { p.classList.remove("on"); });
+    status.textContent = ""; status.classList.remove("out");
+    rev.style.transition = ""; rev.style.width = "0";
+    intro.classList.remove("away"); intro.hidden = false; document.body.classList.add("locked");
+    skipBtn.focus();
     pods.forEach(function (p, i) {
       timers.push(setTimeout(function () {
         p.classList.add("on"); rev.style.width = ((i + 1) * 20) + "%";
-      }, 500 + i * STEP));
+      }, 400 + i * STEP));
     });
-    var hold = 1000 + Math.random() * 1000;
+    var hold = 600 + Math.random() * 800;
     timers.push(setTimeout(function () {
       pods.forEach(function (p) { p.classList.remove("on"); });
       rev.style.transition = "width .2s"; rev.style.width = "0";
       status.textContent = "Lights out, and away we go!"; status.classList.add("out");
-      timers.push(setTimeout(function () { closeIntro(false); }, 1100));
-    }, 500 + 4 * STEP + hold));
+      timers.push(setTimeout(function () { closeIntro(false); }, 900));
+    }, 400 + 4 * STEP + hold));
   }
-  if (reduce || seen) { goGreen(); }
-  else {
-    intro.hidden = false; document.body.classList.add("locked");
-    startBtn.focus();
+  grid.classList.add("go");
+  if (!reduce) {
+    startBtn.hidden = false;
     startBtn.addEventListener("click", race);
     skipBtn.addEventListener("click", function () { closeIntro(true); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !intro.hidden) closeIntro(true); });
+    document.addEventListener("keydown", function (e) {
+      if (intro.hidden) return;
+      if (e.key === "Escape") closeIntro(true);
+      else if (e.key === "Tab") { e.preventDefault(); skipBtn.focus(); } /* Skip is the only control in the dialog */
+    });
   }
 
   /* ---------- career circuit ---------- */
@@ -823,8 +831,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
       s: s === "critical" ? "C" : s === "high" ? "H" : s === "medium" ? "M" : s === "low" ? "L" : "",
       x: f.exploited ? 1 : 0, e: f.epss, k: f.cvss, d: f.published };
   }
+  /* industrial vendors with a score first, then other scored findings, then ones too new to be scored */
+  var OT = /siemens|schneider|moxa/i;
+  function tier(f) { return !f.s ? 2 : OT.test(f.v) ? 0 : 1; }
   function rank(a, b) {
-    return String(b.d || "").localeCompare(String(a.d || "")) || (b.x - a.x) || ((b.k || 0) - (a.k || 0)) || ((b.e || 0) - (a.e || 0));
+    return (tier(a) - tier(b)) || String(b.d || "").localeCompare(String(a.d || "")) || (b.x - a.x) || ((b.k || 0) - (a.k || 0)) || ((b.e || 0) - (a.e || 0));
   }
   function risk(f) {
     if (f.e != null) { var pc = f.e * 100; return pc >= 99.5 ? ">99%" : pc < 0.1 ? "<0.1%" : pc.toFixed(pc < 10 ? 1 : 0) + "%"; }
