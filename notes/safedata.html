@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SafeData race notes · Adhithya Siva Shankara Bharathy</title>
-<meta name="description" content="How I built a tool that anonymises data, attacked its output, found that it still leaked, and fixed it with Mondrian partitioning and l-diversity.">
+<meta name="description" content="How I built a tool that anonymises data, attacked its output, found that it still leaked, and fixed it with Mondrian partitioning, l-diversity and t-closeness.">
 <meta property="og:title" content="SafeData race notes: privacy-preserving data publishing">
 <meta property="og:description" content="I anonymised a dataset, attacked the result, and fixed what I found.">
 <meta property="og:image" content="https://adhithyas-creator.github.io/assets/og.jpg">
@@ -118,7 +118,18 @@
     <div style="--c:var(--green)"><b>0%</b><span>records deleted</span></div>
     <div style="--c:var(--yellow)"><b>2.8 pts</b><span>of accuracy given up</span></div>
   </div>
-  <p>Everything is wrapped in a Streamlit dashboard: pick the quasi-identifiers, move the k slider, toggle l-diversity, compare both methods side by side, and download the anonymised CSV. The attacks run from the command line, with fixed seeds so anyone can reproduce the numbers.</p>
+  <h3>Late upgrade: t-closeness</h3>
+  <p>Two different incomes in a group isn't much cover. Put 99 high earners with one low earner and l-diversity waves it through, but an attacker can be 99% sure about anyone in there. <strong>t-closeness</strong> compares each group's mix of incomes with everyone's, and Mondrian now refuses any split that drifts more than t away.</p>
+  <table>
+    <thead><tr><th>Setting</th><th>Most certain an attacker can be of a high income</th><th>Info lost</th><th>Accuracy</th></tr></thead>
+    <tbody>
+      <tr><td>l-diversity only</td><td>99.4%</td><td>14.0%</td><td>84.5%</td></tr>
+      <tr class="p1"><td>+ t = 0.5</td><td>73.9%</td><td>17.1%</td><td>83.6%</td></tr>
+      <tr><td>+ t = 0.2</td><td>43.9%</td><td>43.6%</td><td>75.9%</td></tr>
+    </tbody>
+  </table>
+  <p>A loose limit costs 0.9 points of accuracy. Push it to 0.2 and the model does no better than guessing the most common answer, so there's a limit to how hard you can lean on it.</p>
+  <p>Everything is wrapped in a Streamlit dashboard: pick the quasi-identifiers, move the k slider, switch on l-diversity and t-closeness, compare both methods side by side, and download the anonymised CSV. The attacks run from the command line, with fixed seeds so anyone can reproduce the numbers.</p>
 </section>
 
 <section id="debrief">
@@ -142,7 +153,7 @@
   </div>
   <div class="debrief">
     <h3>The original design was bigger than what's built</h3>
-    <p>My project design also covered t-closeness, a differential-privacy engine with a privacy-budget accountant, and a sandbox where researchers only get protected aggregates. Those aren't implemented yet, and the README says so plainly. I'd rather have a smaller tool that's honest about what it does than a slide that promises more.</p>
+    <p>My project design also covered a differential-privacy engine with a privacy-budget accountant, and a sandbox where researchers only get protected aggregates. Those aren't implemented yet. I'd rather have a smaller tool that's honest about what it does than a slide that promises more.</p>
   </div>
 </section>
 
