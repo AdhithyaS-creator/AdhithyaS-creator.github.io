@@ -162,8 +162,8 @@ body.locked { overflow: hidden; }
 @keyframes flash { 50% { filter: brightness(1.5); transform: scale(1.06); } }
 
 /* scroll-in effects */
-.js h2.big.wipe { clip-path: inset(0 100% 0 0); transition: clip-path .8s cubic-bezier(.7,0,.2,1); }
-.js h2.big.wipe.in { clip-path: inset(0 0 0 0); }
+.js h2.big.wipe { clip-path: inset(-.3em 100% -.3em 0); transition: clip-path .8s cubic-bezier(.7,0,.2,1); }
+.js h2.big.wipe.in { clip-path: inset(-.3em -.1em -.3em 0); }
 .js .stints .tyre { transform: rotate(-540deg) scale(.4); opacity: 0; transition: transform 1s cubic-bezier(.2,.8,.2,1), opacity .4s; }
 .js .stints li.in .tyre { transform: none; opacity: 1; }
 .js .stints li > div { transition: opacity .6s .15s, transform .6s .15s cubic-bezier(.2,.8,.2,1); }
@@ -561,7 +561,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
         <div class="splits num">
           <div style="--c:var(--purple)"><b data-to="7">7</b><span>advisory sources</span></div>
           <div style="--c:var(--green)"><b data-to="3000" data-pre="~">~3,000</b><span>findings, every 6h</span></div>
-          <div style="--c:var(--yellow)"><b data-to="89">89</b><span>tests in CI</span></div>
+          <div style="--c:var(--yellow)"><b data-to="120">120</b><span>tests in CI</span></div>
         </div>
         <p class="tech">Reads CISA KEV and ICS, CSAF feeds from Siemens, Cisco, Schneider and Fortinet, and scrapes Moxa's site. Every feed is treated as untrusted input. Alerts go out as GitHub issues, email and RSS. The timing board here is UniVM running live.</p>
         <div class="links">
@@ -608,7 +608,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
           <div id="sdSupp" style="--c:#8a8aa0"><b id="sdSuppVal">0%</b><span>rows deleted</span></div>
           <div id="sdAcc" style="--c:#8a8aa0"><b id="sdAccVal">87.3%</b><span>model accuracy</span></div>
         </div>
-        <p class="tech">Tested on the 48,842-record UCI Adult dataset with a simulated attacker. Combines k-anonymity, l-diversity and Mondrian partitioning with GDPR and India's DPDP Act in mind, with a Streamlit dashboard and 58 tests.</p>
+        <p class="tech">Tested on the 48,842-record UCI Adult dataset with a simulated attacker. Combines k-anonymity, l-diversity, t-closeness and Mondrian partitioning with GDPR and India's DPDP Act in mind, with a Streamlit dashboard and 92 tests.</p>
         <div class="links">
           <a class="btn go-btn" href="/notes/safedata.html"><span>Race notes</span></a>
           <a class="btn" href="https://github.com/AdhithyaS-creator/SafeData"><span>Read the code</span></a>
@@ -658,10 +658,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
 
     <div class="more">
       <article>
-        <span class="tag"><span>Used by Greater Chennai Police</span></span>
+        <span class="tag"><span>Digital forensics</span></span>
         <h3>Deepfake detector</h3>
         <p class="sub">January to March 2024</p>
-        <p>Flags manipulated video, audio and images with a confidence score, using an MTCNN and InceptionResNet pipeline, behind a Gradio interface investigators can use without touching code.</p>
+        <p>Flags manipulated video, audio and images with a confidence score, using an MTCNN and InceptionResNet pipeline, behind a Gradio interface that needs no code to use.</p>
       </article>
       <article>
         <span class="tag"><span>Team lead</span></span>
@@ -805,7 +805,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 8px; flex-wra
     ["Oct 2023", "Phishing attack simulator", "Led my first team build: a phishing-awareness training platform."],
     ["Nov 2023", "Cyber Law Intern", "Built a deepfake detector to help a law office verify digital evidence."],
     ["Dec 2023", "Won Smart India Hackathon", "Our VR counter-hijack training simulator took first place."],
-    ["Jan 2024", "Deepfake detection tool", "Grew the prototype into a tool used by Greater Chennai Police."],
+    ["Jan 2024", "Deepfake detection tool", "Grew the prototype into a tool that checks video, audio and images."],
     ["May 2024", "Junior Security Consultant, IITM Pravartak", "Vulnerability assessments and security audits on real systems."],
     ["May 2025", "Research Intern, FusionVR", "Explored AR and VR for threat simulation and security training."],
     ["Dec 2025", "SafeData", "Anonymised 48,842 census records. A year later I attacked my own work and cut re-identification from 52% to 0%."],
